@@ -1,6 +1,8 @@
 # Dependabot: confere toda semana as bibliotecas do projeto e abre PR para a
 # dev quando sai versão nova ou correção de segurança. As atualizações de cada
 # pasta vêm agrupadas num PR só (as de segurança chegam separadas, na hora).
+# Versão major (Java, Node, MySQL...) vem sempre num PR próprio, para testar
+# uma de cada vez.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -30,6 +32,7 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
