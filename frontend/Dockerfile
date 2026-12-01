@@ -1,14 +1,14 @@
-# Dependências: pnpm na versão fixada do package.json, via corepack
+# Dependências: pnpm na versão fixada do package.json, via npm (o Node 25+ não traz mais o corepack)
 FROM node:26-alpine AS deps
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@10.33.2 --activate
+RUN npm install -g pnpm@10.33.2
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # Build: NEXT_PUBLIC_API_URL é embutido no bundle do navegador
 FROM node:26-alpine AS builder
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@10.33.2 --activate
+RUN npm install -g pnpm@10.33.2
 ARG NEXT_PUBLIC_API_URL=/api
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_TELEMETRY_DISABLED=1 \
