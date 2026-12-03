@@ -11,13 +11,6 @@
 - Mantenha os arquivos com menos de 500 linhas
 - Valide entradas nas fronteiras do sistema
 
-## Front-end / UI
-
-- Em qualquer tarefa de UI no `frontend/`, seguir o fluxo de front-end do CLAUDE.md global (`design-system` → `ui-ux-pro-max` → `ui-styling`).
-- Seguir o tema visual Renascença já existente (`frontend/app/styles/renaissance.css`, tokens em `globals.css`). Nada de introduzir um estilo novo sem pedido.
-- Ajustes triviais (um padding, um texto, um bug de lógica) não precisam da skill.
-- Depois de mudanças visuais, conferir o resultado no navegador.
-
 ## Vários terminais (worktrees)
 
 Pode haver mais de uma sessão do Claude trabalhando neste repositório ao mesmo tempo. Cada sessão tem um papel; descubra o seu pela pasta e pela branch (`git worktree list`, `git branch --show-current`) ou pergunte ao usuário.
