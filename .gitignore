@@ -44,3 +44,11 @@ db/*.db
 
 # segredos locais do Claude Code (chave do OmniRoute)
 .claude/settings.local.json
+
+# dados locais de ferramentas (claude-flow, windsurf, worktrees de subagentes)
+.claude-flow/
+.windsurf/
+.claude/worktrees/
+
+# referências visuais de terceiros (só locais)
+docs/referencia/

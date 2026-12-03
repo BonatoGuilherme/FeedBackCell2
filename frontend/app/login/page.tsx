@@ -1,19 +1,24 @@
 "use client";
 
+import { Suspense } from "react";
 import { Loader2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AuthPageShell from "../components/AuthPageShell";
 import { AuthField, FormAlert } from "../components/AuthField";
 import { useLogin } from "./useLogin";
 
-export default function LoginPage() {
-  const { email, setEmail, senha, setSenha, erro, loading, emailError, validateEmail, handleLogin } =
+function LoginForm() {
+  const { email, setEmail, senha, setSenha, erro, loading, emailError, sessaoExpirada, validateEmail, handleLogin } =
     useLogin();
 
   return (
     <AuthPageShell mode="login" title="Entrar na sua conta" subtitle="Use seu e-mail e senha para acessar o catálogo.">
       <form className="space-y-5" onSubmit={handleLogin} noValidate>
-        {erro && <FormAlert>{erro}</FormAlert>}
+        {erro ? (
+          <FormAlert>{erro}</FormAlert>
+        ) : (
+          sessaoExpirada && <FormAlert>Sua sessão expirou. Entre novamente para continuar.</FormAlert>
+        )}
 
         <AuthField
           id="email"
@@ -49,5 +54,14 @@ export default function LoginPage() {
         </Button>
       </form>
     </AuthPageShell>
+  );
+}
+
+// useSearchParams (parâmetro `next`) exige Suspense na página estática
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }

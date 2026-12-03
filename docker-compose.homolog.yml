@@ -1,0 +1,37 @@
+# Homologação local: um ambiente só para testar no navegador, em vez de cada
+# worktree subir a própria stack. Roda no worktree ../FeedBackCELL-homolog,
+# com a branch em teste (padrão: dev), em http://localhost:${APP_PORT:-3000}.
+#   docker compose -f docker-compose.yml -f docker-compose.homolog.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.homolog.yml down
+#
+# Diferenças da stack normal:
+# - projeto e volumes próprios: o banco não é o mesmo dos outros worktrees;
+# - serviço "seed" aplica scripts/seed-dev.sql depois que o Flyway da core-api
+#   criou as tabelas (pode rodar de novo: o seed é idempotente);
+# - sem o serviço de backup (dado de teste).
+name: feedbackcell-homolog
+
+services:
+  seed:
+    image: mysql:8.0
+    restart: "no"
+    environment:
+      MYSQL_PWD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      DB_NAME: ${DB_NAME:?defina DB_NAME no .env}
+    command: ["sh", "-c", "mysql -h mysql -uroot \"$$DB_NAME\" < /seed/seed-dev.sql && echo 'seed aplicado'"]
+    volumes:
+      - ./scripts/seed-dev.sql:/seed/seed-dev.sql:ro
+    depends_on:
+      core-api:
+        condition: service_healthy
+    networks:
+      - feedbackcell-network
+
+  backup:
+    profiles: ["desligado-na-homologacao"]
+
+volumes:
+  mysql_data:
+    name: feedbackcell_homolog_mysql_data
+  mysql_backups:
+    name: feedbackcell_homolog_mysql_backups
