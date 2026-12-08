@@ -1,258 +1,236 @@
-/* Página inicial "Letreiro", topo (rua à noite e outdoor): app/page.tsx e HomeHero.tsx. O resto fica em home-secoes.css. */
+/* Página inicial "Pit Lane", topo (herói, celular 3D, HUD e letreiro): app/page.tsx e HomeHero.tsx. O resto fica em home-secoes.css. */
 
 .home-page {
   overflow-x: clip;
 }
 
-/* ---------- topo: rua à noite ---------- */
+/* ---------- herói ---------- */
 
-.street-hero {
+.pit-hero {
+  --mx: 70%;
+  --my: 40%;
+
   position: relative;
   display: flex;
   min-height: calc(100svh - var(--header-height));
   align-items: center;
   overflow: hidden;
-  padding: 56px 0 80px;
-  background: linear-gradient(180deg, var(--night-deep) 0%, #2a1f72 55%, #5b3f9e 100%);
+  padding: var(--space-16) 0;
+  background:
+    radial-gradient(60% 50% at 80% 40%, rgb(210 255 0 / 6%), transparent 70%),
+    var(--night);
+  isolation: isolate;
 }
 
-.street-hero__moon {
+/* curvas de nível, à deriva bem devagar */
+.pit-hero__topo {
   position: absolute;
-  top: 9%;
-  left: 52%;
-  width: clamp(70px, 8vw, 120px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--cream);
-}
-
-.street-hero__moon::after {
-  position: absolute;
-  inset: 18% 14% auto auto;
-  width: 22%;
-  height: 22%;
-  border-radius: 50%;
-  background: #efe3c4;
-  content: "";
-}
-
-.street-hero__city {
-  position: absolute;
-  inset: auto 0 0;
-  height: 50%;
+  inset: -4%;
+  z-index: -2;
+  width: 108%;
+  height: 108%;
+  animation: topo-drift 40s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
-.street-hero__city svg {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.street-hero__fog {
-  position: absolute;
-  inset: auto 0 0;
-  height: 40%;
-  background: linear-gradient(180deg, transparent, rgb(160 120 230 / 35%));
-  pointer-events: none;
-}
-
-.street-hero__rain {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(102deg, transparent 0 22px, rgb(255 255 255 / 8%) 22px 23px);
-  background-size: 200% 200%;
-  animation: rain 0.7s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes rain {
+@keyframes topo-drift {
   to {
-    background-position: -60px 200px;
+    transform: translate3d(-2%, 1.5%, 0) rotate(-1.5deg);
   }
 }
 
-.street-hero__grid {
+/* holofote: uma grade de pontos que só aparece perto do cursor */
+.pit-hero__spot {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(210 255 0 / 55%) 1px, transparent 1.6px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(240px circle at var(--mx) var(--my), #000 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.pit-hero__grid {
   position: relative;
-  z-index: 3;
   display: grid;
   width: min(100% - 2 * var(--gutter), var(--content-width));
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
-  gap: 40px;
+  gap: var(--space-10);
   margin-inline: auto;
 }
 
-.street-hero__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(64px, 10vw, 150px);
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  line-height: 0.84;
+.pit-hero__kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.street-hero__title .l2 {
-  display: block;
+.pit-hero__index {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line-strong);
   color: var(--lime);
+  font-variant-numeric: tabular-nums;
 }
 
-.street-hero__title .l3 {
-  display: block;
-  margin-top: 14px;
-  font-size: 0.32em;
+.pit-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 9.2vw, 152px);
+  font-stretch: var(--display-stretch-wide);
   font-weight: 800;
-  letter-spacing: 0;
-  line-height: 1;
-  text-transform: none;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  text-transform: uppercase;
 }
 
-.street-hero__lede {
+/* contraste serifa x grotesca: a palavra de destaque em itálico, verde ácido */
+.pit-hero__serif {
+  display: block;
+  margin-top: -0.04em;
+  padding-left: 0.6em;
+  color: var(--lime);
+  font-family: var(--font-serif);
+  font-size: 1.18em;
+  font-stretch: normal;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  text-transform: lowercase;
+}
+
+.pit-hero__lede {
   max-width: 30em;
-  margin: 24px 0 30px;
-  color: #efe9ff;
+  margin: var(--space-6) 0 var(--space-8);
+  color: var(--muted);
   font-size: var(--font-size-lead);
   line-height: 1.55;
 }
 
-.street-hero__street {
+.pit-hero__lede em {
+  color: var(--foreground);
+  font-family: var(--font-serif);
+  font-size: 1.2em;
+  font-style: italic;
+}
+
+/* ---------- celular 3D ---------- */
+
+.pit-hero__stage {
+  display: grid;
+  min-height: 560px;
+  place-items: center;
+  perspective: 1200px;
+}
+
+.phone3d {
   position: relative;
-  height: min(600px, 70svh);
-  min-height: 460px;
+  width: min(280px, 70vw);
+  transform-style: preserve-3d;
 }
 
-.street-hero__street .vsign--1 {
-  top: 0;
-  right: 2%;
-  height: 78%;
-  animation: flicker 6s infinite;
-}
-
-.street-hero__street .vsign--2 {
-  top: 10%;
-  right: 19%;
-}
-
-.street-hero__street .vsign--3 {
-  top: 4%;
-  left: 0;
-}
-
-.street-hero__street .vsign--4 {
-  bottom: 2%;
-  left: 13%;
-}
-
-@keyframes flicker {
-  0%,
-  86%,
-  100% {
-    opacity: 1;
-  }
-
-  87% {
-    opacity: 0.45;
-  }
-
-  90% {
-    opacity: 0.6;
-  }
-
-  88%,
-  91% {
-    opacity: 1;
-  }
-}
-
-.street-hero__billboard {
-  position: absolute;
-  top: 12%;
-  left: 24%;
-  width: 46%;
-  max-width: 260px;
-}
-
-/* celular-outdoor com os últimos aparelhos */
-.billboard {
-  aspect-ratio: 9 / 18.5;
+.phone3d__body {
+  position: relative;
+  aspect-ratio: 9 / 19;
+  overflow: hidden;
   padding: 10px;
-  border-radius: var(--radius-device);
-  background: var(--ink);
-  box-shadow: 12px 12px 0 var(--pink);
+  border-radius: 44px;
+  background: linear-gradient(145deg, #3b4130, #121409 60%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(238 240 226 / 22%),
+    inset 0 0 0 6px #0b0c07,
+    var(--shadow-lg);
+  transform: translateZ(0);
 }
 
-.billboard__screen {
+.phone3d__screen {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--space-2);
   overflow: hidden;
-  padding: 30px 10px 10px;
-  border-radius: 22px;
+  padding: 48px 12px 12px;
+  border-radius: 34px;
   background: var(--paper);
   color: var(--ink);
 }
 
-.billboard__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 900;
-  line-height: 1;
+.phone3d__island {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: #0b0c07;
+  transform: translateX(-50%);
 }
 
-.billboard__search {
-  padding: 5px 8px;
-  border: 2px solid var(--ink);
-  background: #fff;
+.phone3d__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.phone3d__title em {
+  color: #5a6b00;
+  font-family: var(--font-serif);
+  font-stretch: normal;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.phone3d__search {
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: #e3e6d4;
+  color: #4a4f3c;
   font-size: 11px;
   font-weight: 600;
 }
 
-.billboard__item {
+.phone3d__item {
   display: grid;
-  min-height: 58px;
+  min-height: 56px;
   grid-template-columns: 26px 1fr auto;
   align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-left: 5px solid var(--pink);
+  gap: var(--space-2);
+  padding: 6px 8px;
+  border-radius: 14px;
   background: #fff;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 6%);
 }
 
-.billboard__item:nth-of-type(2) {
-  border-color: var(--cyan);
-}
-
-.billboard__item:nth-of-type(3) {
-  border-color: var(--lime);
-}
-
-.billboard__item:nth-of-type(4) {
-  border-color: var(--night);
-}
-
-.billboard__item--skeleton {
+.phone3d__item--skeleton {
   animation: pulse-sign 1.2s ease-in-out infinite;
 }
 
-.billboard__thumb {
+.phone3d__thumb {
   position: relative;
   display: block;
   width: 26px;
   height: 46px;
 }
 
-.billboard__thumb img {
+.phone3d__thumb img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.billboard__item b {
+.phone3d__item b {
   display: block;
   overflow: hidden;
   font-size: 12px;
@@ -261,70 +239,248 @@
   white-space: nowrap;
 }
 
-.billboard__item small {
-  color: #4b4670;
+.phone3d__item small {
+  color: #555a47;
   font-size: 10px;
 }
 
-.billboard__item em {
-  font-family: var(--font-display);
-  font-size: 22px;
+.phone3d__item em {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  font-size: 13px;
   font-style: normal;
-  font-weight: 900;
+  font-weight: 800;
 }
 
-.billboard__note {
-  margin: 6px 0 0;
-  padding: 10px 8px;
-  border-left: 5px solid var(--pink);
+.phone3d__note {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-2);
+  border-radius: 14px;
   background: #fff;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
+/* reflexo que corre pela tela conforme o celular inclina */
+.phone3d__glare {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  width: 60%;
+  height: 140%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 22%), transparent);
+  pointer-events: none;
+  transform: translateX(-50%) rotate(8deg);
+}
+
+/* etiquetas que flutuam na frente do aparelho (profundidade em Z) */
+.phone3d__chip {
+  position: absolute;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  background: rgb(22 24 15 / 80%);
+  backdrop-filter: blur(8px);
+  color: var(--foreground);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.phone3d__chip--a {
+  top: 18%;
+  right: -64px;
+  color: var(--lime);
+  transform: translateZ(80px);
+}
+
+.phone3d__chip--b {
+  bottom: 20%;
+  left: -72px;
+  transform: translateZ(56px);
+}
+
+.phone3d__shadow {
+  position: absolute;
+  right: 10%;
+  bottom: -48px;
+  left: 10%;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 55%), transparent);
+  transform: translateZ(-40px) rotateX(80deg);
+}
+
+/* ---------- painel HUD (canto recortado, como o widget de corrida) ---------- */
+
+.pit-hero__hud {
+  position: absolute;
+  bottom: var(--space-6);
+  left: max(var(--gutter), (100% - var(--content-width)) / 2);
+}
+
+.pit-hud {
+  display: grid;
+  min-width: 160px;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--line-strong);
+  background: rgb(22 24 15 / 70%);
+  backdrop-filter: blur(8px);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+
+.pit-hud__tag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pit-hud__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 0 rgb(210 255 0 / 60%);
+  animation: hud-ping 2s var(--ease) infinite;
+}
+
+@keyframes hud-ping {
+  70% {
+    box-shadow: 0 0 0 8px rgb(210 255 0 / 0%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgb(210 255 0 / 0%);
+  }
+}
+
+.pit-hud__num {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-stretch: var(--display-stretch-wide);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pit-hud__lab {
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+}
+
+/* ---------- letreiro gigante ---------- */
+
+.pit-marquee {
+  overflow: hidden;
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--line);
+  background: var(--night-deep);
+}
+
+.pit-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+
+.pit-marquee__run {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding-right: var(--space-6);
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6vw, 88px);
+  font-stretch: var(--display-stretch-wide);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-text-stroke: 1.5px var(--line-strong);
+}
+
+.pit-marquee__serif {
+  color: var(--lime);
+  font-family: var(--font-serif);
+  font-stretch: normal;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  -webkit-text-stroke: 0;
+}
+
+.pit-marquee__star {
+  color: var(--lime);
+  font-size: 0.5em;
+  -webkit-text-stroke: 0;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- responsivo ---------- */
 
 @media (max-width: 960px) {
-  .street-hero {
+  .pit-hero {
     min-height: 0;
   }
 
-  .street-hero__grid {
+  .pit-hero__grid {
     grid-template-columns: 1fr;
   }
 
-  .street-hero__moon {
-    display: none;
+  .pit-hero__stage {
+    min-height: 520px;
   }
 
-  .street-hero__street {
-    width: 100%;
-    max-width: 440px;
-    height: 520px;
-    justify-self: center;
+  .pit-hero__hud {
+    display: none;
   }
 }
 
-@media (max-width: 420px) {
-  .street-hero__street .vsign--1 {
-    font-size: 26px;
+@media (max-width: 560px) {
+  .phone3d {
+    width: 220px;
   }
 
-  .street-hero__street .vsign--2 {
-    font-size: 19px;
+  .phone3d__title {
+    font-size: 20px;
   }
 
-  .street-hero__street .vsign--3 {
-    font-size: 18px;
+  .phone3d__chip--a {
+    right: -40px;
   }
 
-  .street-hero__street .vsign--4 {
-    display: none;
+  .phone3d__chip--b {
+    left: -48px;
   }
 
-  .street-hero__billboard {
-    left: 22%;
-    width: 54%;
+  .pit-hero__stage {
+    min-height: 480px;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .pit-hero__topo,
+  .pit-marquee__track,
+  .pit-hud__dot,
+  .phone3d__item--skeleton {
+    animation: none;
+  }
+
+  .pit-hero__spot {
+    display: none;
+  }
+}

@@ -25,9 +25,9 @@ export default function RootPage() {
           <div className="s-head">
             <h2 id="home-steps-title" className="s-head__title">
               <span className="s-head__jp s-head__jp--cyan" aria-hidden>
-                登録受付
+                03 / Passo a passo
               </span>
-              Como funciona
+              Como <span className="s-serif">funciona</span>
             </h2>
             <div className="s-head__aside">
               <p>

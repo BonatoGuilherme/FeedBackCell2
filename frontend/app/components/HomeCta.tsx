@@ -1,6 +1,6 @@
 "use client";
 
-/** Faixa rosa de fechamento da página inicial, com a placa vertical "開発中" (em desenvolvimento). */
+/** Fechamento da página inicial: título gigante com a palavra de destaque em serifa e um rótulo vertical HUD. */
 
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
@@ -12,19 +12,19 @@ export default function HomeCta() {
   return (
     <section className="close-sec" aria-labelledby="home-cta-title">
       <div className="close-sec__vjp" aria-hidden>
-        開発中
+        04 · Em desenvolvimento
       </div>
       <div className="page-shell">
         <h2 id="home-cta-title" className="close-sec__title">
-          Usa um desses? Conte o que achou
+          Usa um desses? Conte o que <span className="s-serif">achou</span>
         </h2>
         <div className="btns">
           <Link className="btn-sign btn-sign--primary" href="/catalogo">
             Ver o catálogo
-            <ArrowRight className="size-6" strokeWidth={2.4} aria-hidden />
+            <ArrowRight className="size-5" strokeWidth={2.4} aria-hidden />
           </Link>
           <Link className="btn-sign" href={hrefProtegido("/items/new", logado)}>
-            <Plus className="size-6" strokeWidth={2.4} aria-hidden />
+            <Plus className="size-5" strokeWidth={2.4} aria-hidden />
             Adicionar celular
           </Link>
         </div>
