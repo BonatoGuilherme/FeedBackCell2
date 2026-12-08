@@ -7,28 +7,23 @@ import { SmoothScroll } from "@/components/ui/smooth-scroll";
 
 // fontes dentro do repositório (app/fonts, subconjunto latin do Google Fonts):
 // o build não depende de baixar nada da internet
+// Archivo variável com eixo de largura (62–125%): a mesma família serve para o
+// texto, para os títulos condensados e para o título largo do herói
 const archivo = localFont({
   src: "./fonts/Archivo.woff2",
   variable: "--font-archivo",
-  weight: "400 700",
+  weight: "100 900",
   display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-// condensada dos letreiros: títulos, botões e números
-const shoulders = localFont({
-  src: "./fonts/BigShouldersDisplay.woff2",
-  variable: "--font-shoulders",
-  weight: "700 900",
-  display: "swap",
-});
-
-// Dela Gothic One só com os caracteres japoneses das placas (subconjunto de ~6 KB)
-const dela = localFont({
-  src: "./fonts/DelaGothicOne-letreiro.woff2",
-  variable: "--font-dela",
+// Instrument Serif itálica (OFL): só a palavra de destaque dos títulos
+const instrument = localFont({
+  src: "./fonts/InstrumentSerif-Italic.woff2",
+  variable: "--font-instrument",
   weight: "400",
+  style: "italic",
   display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -38,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1c1550",
+  themeColor: "#20231a",
   colorScheme: "dark",
 };
 
@@ -51,7 +46,7 @@ export default async function RootLayout({
   // renderização dinâmica, senão o HTML pré-gerado sairia sem o nonce
   await headers();
   return (
-    <html lang="pt-BR" className={`${archivo.variable} ${shoulders.variable} ${dela.variable}`}>
+    <html lang="pt-BR" className={`${archivo.variable} ${instrument.variable}`}>
       <body>
         {/* conexão antecipada com o Sketchfab: a aba "Modelo 3D" do detalhe abre mais rápido */}
         <link rel="preconnect" href="https://sketchfab.com" />

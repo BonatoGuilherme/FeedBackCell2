@@ -76,6 +76,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   color: var(--muted);
 }
 
@@ -177,6 +178,7 @@
   line-height: 1;
   text-transform: uppercase;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
 }
 
 .orb-t1 {
@@ -285,6 +287,7 @@
 
 .orb-badge strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 30px;
   font-weight: 700;
   line-height: 1;

@@ -80,9 +80,9 @@ export default function AuthPageShell({ children, mode, title, subtitle }: AuthP
           </p>
 
           <div className="auth-brand__signs" aria-hidden>
-            <span className="vsign vsign--1">携帯の仕様と評価</span>
-            <span className="vsign vsign--2">会員受付</span>
-            <span className="vsign vsign--3">口コミ</span>
+            <span className="vsign vsign--1">Fichas e notas</span>
+            <span className="vsign vsign--2">Acesso</span>
+            <span className="vsign vsign--3">Opiniões</span>
           </div>
 
           <ul className="auth-brand__features">

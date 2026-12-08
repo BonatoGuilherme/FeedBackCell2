@@ -7,6 +7,7 @@
   gap: 8px;
   color: var(--foreground);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 28px;
   font-weight: 900;
   line-height: 1;
@@ -97,11 +98,13 @@
   gap: 8px;
   padding: 0 14px;
   border: 0;
-  background: var(--cream);
-  box-shadow: 4px 4px 0 var(--ink);
+  border-radius: 8px;
+  background: var(--lime);
+  box-shadow: none;
   color: var(--ink);
   cursor: pointer;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 20px;
   font-weight: 800;
   line-height: 1;
@@ -112,14 +115,12 @@
 }
 
 .app-topbar__session:hover {
-  background: var(--cyan);
-  box-shadow: 6px 6px 0 var(--ink);
-  transform: translate(-2px, -2px);
+  background: var(--cream);
+  transform: translateY(-2px);
 }
 
 .app-topbar__session:active {
-  box-shadow: 2px 2px 0 var(--ink);
-  transform: translate(2px, 2px);
+  transform: translateY(1px);
 }
 
 /* ---------- abas (celular) ---------- */

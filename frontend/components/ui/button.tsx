@@ -4,16 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-display text-xl font-extrabold leading-none transition-[background-color,border-color,box-shadow,color,transform] duration-150 outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pink disabled:pointer-events-none disabled:opacity-55 cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-display text-xl font-extrabold leading-none transition-[background-color,border-color,box-shadow,color,transform] duration-150 outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pink disabled:pointer-events-none disabled:opacity-55 cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        // placa verde-limão com sombra deslocada; desativado fica chapado e sem sombra
+        // verde ácido chapado; no hover vira osso e sobe 2 px. Desativado fica neutro
         default:
-          "bg-lime text-ink shadow-[4px_4px_0_var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-cyan hover:shadow-[6px_6px_0_var(--ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_var(--ink)] disabled:bg-surface-soft disabled:text-muted disabled:shadow-none disabled:opacity-100",
-        ink: "bg-ink text-foreground shadow-[4px_4px_0_var(--pink)] hover:bg-ink-2 disabled:bg-surface-soft disabled:text-muted disabled:shadow-none disabled:opacity-100",
+          "bg-lime text-ink hover:-translate-y-0.5 hover:bg-cream active:translate-y-px disabled:bg-surface-soft disabled:text-muted disabled:opacity-100",
+        ink: "border border-line-strong bg-ink text-foreground hover:border-lime hover:bg-ink-2 disabled:bg-surface-soft disabled:text-muted disabled:opacity-100",
         outline:
-          "bg-cream text-ink shadow-[4px_4px_0_var(--ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-cyan hover:shadow-[6px_6px_0_var(--ink)]",
+          "border border-line-strong bg-transparent text-foreground hover:-translate-y-0.5 hover:border-cream hover:bg-cream hover:text-ink",
         ghost: "text-foreground hover:bg-surface-soft hover:text-lime",
         link: "font-sans text-base font-semibold text-lime underline underline-offset-4 hover:text-cyan",
       },
