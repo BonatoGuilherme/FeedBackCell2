@@ -154,15 +154,12 @@
   line-height: 1.4;
 }
 
-/* a palavra em serifa itálica dentro dos títulos de seção */
-.s-serif {
-  color: var(--lime);
-  font-family: var(--font-serif);
-  font-stretch: normal;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  text-transform: none;
+/* a palavra de destaque dos títulos: gradiente das luzes do fundo (rosa → violeta → ciano) */
+.s-accent {
+  background: linear-gradient(90deg, var(--pink), var(--violet) 55%, var(--cyan));
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
 }
 
 .s-head__jp--cyan {

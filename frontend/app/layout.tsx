@@ -17,12 +17,11 @@ const archivo = localFont({
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-// Instrument Serif itálica (OFL): só a palavra de destaque dos títulos
-const instrument = localFont({
-  src: "./fonts/InstrumentSerif-Italic.woff2",
-  variable: "--font-instrument",
-  weight: "400",
-  style: "italic",
+// JetBrains Mono (OFL): rótulos, números e a ficha técnica que "embaralha"
+const jetbrains = localFont({
+  src: "./fonts/JetBrainsMono.woff2",
+  variable: "--font-jetbrains",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#20231a",
+  themeColor: "#09090b",
   colorScheme: "dark",
 };
 
@@ -46,7 +45,7 @@ export default async function RootLayout({
   // renderização dinâmica, senão o HTML pré-gerado sairia sem o nonce
   await headers();
   return (
-    <html lang="pt-BR" className={`${archivo.variable} ${instrument.variable}`}>
+    <html lang="pt-BR" className={`${archivo.variable} ${jetbrains.variable}`}>
       <body>
         {/* conexão antecipada com o Sketchfab: a aba "Modelo 3D" do detalhe abre mais rápido */}
         <link rel="preconnect" href="https://sketchfab.com" />

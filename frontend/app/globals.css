@@ -11,6 +11,7 @@
 @import "./styles/phone-carousel.css";
 @import "./styles/home.css";
 @import "./styles/home-secoes.css";
+@import "./styles/home-lista.css";
 @import "./styles/letreiro.css";
 @import "./styles/letreiro-paginas.css";
 @import "./styles/transitions.css";
@@ -24,26 +25,24 @@
   color-scheme: dark;
 
   /*
-   * Paleta "Pit Lane": grafite-oliva + osso + um único verde ácido (60-30-10).
-   * Os nomes antigos (pink, cyan, violet...) continuam existindo para o CSS das
-   * páginas, mas agora apontam para a paleta nova: pink = sinal (verde ácido),
-   * cyan = destaque claro (osso), violet = oliva.
+   * Paleta "Letreiro no escuro": as cores do Letreiro num registro cinematográfico.
+   * Preto (60%) + osso (30%) + rosa como destaque (10%); violeta e ciano só nas
+   * manchas de luz do fundo. O nome --lime ficou por compatibilidade com o CSS
+   * das páginas e agora aponta para o destaque (rosa).
    */
-  --night: #20231a;
-  --night-2: #282c20;
-  --night-deep: #16180f;
-  --fog: #4a5236;
-  --ink: #101209;
-  --ink-2: #343a26;
-  --pink: #d2ff00;
-  --cyan: #eef0e2;
-  --lime: #d2ff00;
-  --violet: #4a5236;
-  --cream: #eef0e2;
-  --paper: #f6f7ef;
-  --lavender: #bcc0aa;
-  --olive: #b2c73a;
-  --topo-line: rgb(210 255 0 / 9%);
+  --night: #09090b;
+  --night-2: #131317;
+  --night-deep: #050506;
+  --fog: #2a2a33;
+  --ink: #0b0b0e;
+  --ink-2: #1c1c22;
+  --pink: #ff2d8a;
+  --cyan: #22d8f2;
+  --violet: #6b4cff;
+  --lime: var(--pink);
+  --cream: #f2f1ec;
+  --paper: #fafaf7;
+  --lavender: #b4b2c0;
 
   /* cores: superfícies */
   --background: var(--night);
@@ -57,23 +56,23 @@
   /* cores: texto (todas com contraste >= 4.5:1 sobre --night e --night-2) */
   --foreground: var(--cream);
   --muted: var(--lavender);
-  --subtle: #959b80; /* ícones e placeholders */
+  --subtle: #8d8b99; /* ícones e placeholders */
 
   /* cores: marca e estados */
   --accent: var(--lime);
-  --accent-hover: var(--cyan);
-  --accent-soft: rgb(210 255 0 / 12%);
+  --accent-hover: var(--cream);
+  --accent-soft: rgb(255 45 138 / 16%);
   --accent-on-dark: var(--lime);
   --on-accent: var(--ink);
   --lapis: var(--cyan);
   --verdigris: var(--lime);
   --sienna: var(--pink);
   --success: var(--cyan);
-  --success-soft: rgb(238 240 226 / 10%);
+  --success-soft: rgb(34 216 242 / 12%);
   --error: #ff9a85;
   --error-soft: rgb(255 120 90 / 14%);
   --error-line: rgb(255 120 90 / 55%);
-  --focus-ring: var(--lime);
+  --focus-ring: var(--pink);
 
   /* aliases antigos, mantidos para o CSS das páginas */
   --accent-strong: var(--accent-hover);
@@ -101,16 +100,15 @@
 
   /*
    * tipografia: 2 famílias. Archivo (eixo de largura) para texto e títulos —
-   * condensada nos títulos das páginas, larga no herói; Instrument Serif itálica
-   * só para a palavra de destaque (o contraste serifa x grotesca).
+   * condensada nos títulos das páginas, larga no herói; JetBrains Mono para
+   * rótulos, números e a ficha técnica (o texto que "embaralha").
    */
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-jp: var(--font-sans);
   --display-stretch: 72%;
   --display-stretch-wide: 118%;
-  --font-mono: ui-monospace, monospace;
   --font-size-caption: 12px;
   --font-size-label: 13px;
   --font-size-body: 16px;
@@ -134,7 +132,7 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-md: 0 8px 24px rgb(0 0 0 / 35%);
   --shadow-lg: 0 24px 64px rgb(0 0 0 / 45%);
-  --shadow-pink: 0 0 0 1px var(--lime), 0 16px 40px rgb(210 255 0 / 12%);
+  --shadow-pink: 0 0 0 1px var(--pink), 0 16px 48px rgb(255 45 138 / 22%);
 
   /* layout e movimento */
   --header-height: 72px;
@@ -183,9 +181,8 @@
   --color-ink-2: var(--ink-2);
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
   --font-jp: var(--font-archivo), sans-serif;
 
   /* rounded-control, rounded-card, rounded-panel */

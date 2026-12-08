@@ -12,11 +12,11 @@ export default function HomeCta() {
   return (
     <section className="close-sec" aria-labelledby="home-cta-title">
       <div className="close-sec__vjp" aria-hidden>
-        04 · Em desenvolvimento
+        [ 07 ] Em desenvolvimento
       </div>
       <div className="page-shell">
         <h2 id="home-cta-title" className="close-sec__title">
-          Usa um desses? Conte o que <span className="s-serif">achou</span>
+          Usa um desses? Conte o que <span className="s-accent">achou</span>
         </h2>
         <div className="btns">
           <Link className="btn-sign btn-sign--primary" href="/catalogo">

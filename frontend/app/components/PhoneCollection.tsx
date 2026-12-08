@@ -150,7 +150,7 @@ export default function PhoneCollection({ variant }: PhoneCollectionProps) {
               <span className="s-head__jp" aria-hidden>
                 02 / Novidades
               </span>
-              Últimos celulares <span className="s-serif">cadastrados</span>
+              Últimos celulares <span className="s-accent">cadastrados</span>
             </h2>
             <div className="s-head__aside">
               <p>Cada aparelho tem ficha técnica, fotos enviadas no cadastro e a nota média de quem avaliou.</p>
