@@ -129,6 +129,7 @@
 .collection-error h3 {
   margin: 0 0 6px;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 30px;
   font-weight: 800;
   line-height: 1;
@@ -162,6 +163,7 @@
   margin: 3px 0 0;
   color: var(--foreground);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 32px;
   font-weight: 800;
   line-height: 1;

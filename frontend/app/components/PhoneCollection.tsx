@@ -148,9 +148,9 @@ export default function PhoneCollection({ variant }: PhoneCollectionProps) {
           <div className="s-head">
             <h2 id="latest-phones-title" className="s-head__title">
               <span className="s-head__jp" aria-hidden>
-                新機種入荷
+                02 / Novidades
               </span>
-              Últimos celulares cadastrados
+              Últimos celulares <span className="s-accent">cadastrados</span>
             </h2>
             <div className="s-head__aside">
               <p>Cada aparelho tem ficha técnica, fotos enviadas no cadastro e a nota média de quem avaliou.</p>

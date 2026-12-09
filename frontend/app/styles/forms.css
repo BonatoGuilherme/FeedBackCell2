@@ -31,14 +31,14 @@
 .form-field textarea:focus {
   border-color: var(--lime);
   outline: 0;
-  box-shadow: 4px 4px 0 var(--lime);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .input[aria-invalid="true"],
 .form-field input[aria-invalid="true"],
 .form-field textarea[aria-invalid="true"] {
   border-color: var(--error);
-  box-shadow: 4px 4px 0 var(--pink);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .form-field {
@@ -114,7 +114,7 @@
 
 .search-field:focus-within {
   border-color: var(--lime);
-  box-shadow: 4px 4px 0 var(--lime);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .search-field input {

@@ -2,7 +2,8 @@ import Link from "next/link";
 import HomeHero from "./components/HomeHero";
 import HomeStats from "./components/HomeStats";
 import HomeCta from "./components/HomeCta";
-import PhoneCollection from "./components/PhoneCollection";
+import HomeLista from "./components/HomeLista";
+import HomeAurora from "./components/HomeAurora";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 
 // linha de metrô do cadastro: cada estação é um passo
@@ -16,18 +17,20 @@ const estacoes = [
 export default function RootPage() {
   return (
     <div className="home-page">
+      {/* luzes de fundo (rosa, violeta, ciano) e granulado de filme, atrás de toda a home */}
+      <HomeAurora />
       <HomeHero />
 
-      <PhoneCollection variant="overview" />
+      <HomeLista />
 
       <section className="line-sec" aria-labelledby="home-steps-title">
         <div className="page-shell">
           <div className="s-head">
             <h2 id="home-steps-title" className="s-head__title">
               <span className="s-head__jp s-head__jp--cyan" aria-hidden>
-                登録受付
+                [ 06 ] Passo a passo
               </span>
-              Como funciona
+              Como <span className="s-accent">funciona</span>
             </h2>
             <div className="s-head__aside">
               <p>

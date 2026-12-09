@@ -11,6 +11,7 @@
 @import "./styles/phone-carousel.css";
 @import "./styles/home.css";
 @import "./styles/home-secoes.css";
+@import "./styles/home-lista.css";
 @import "./styles/letreiro.css";
 @import "./styles/letreiro-paginas.css";
 @import "./styles/transitions.css";
@@ -24,22 +25,24 @@
   color-scheme: dark;
 
   /*
-   * Paleta "Letreiro": rua à noite com placas acesas.
-   * Primitivas (valores crus) primeiro; os tokens semânticos abaixo apontam para elas.
+   * Paleta "Letreiro no escuro": as cores do Letreiro num registro cinematográfico.
+   * Preto (60%) + osso (30%) + rosa como destaque (10%); violeta e ciano só nas
+   * manchas de luz do fundo. O nome --lime ficou por compatibilidade com o CSS
+   * das páginas e agora aponta para o destaque (rosa).
    */
-  --night: #1c1550;
-  --night-2: #2b2070;
-  --night-deep: #120d3a;
-  --fog: #5a4aa8;
-  --ink: #0d0b22;
-  --ink-2: #221d48;
+  --night: #09090b;
+  --night-2: #131317;
+  --night-deep: #050506;
+  --fog: #2a2a33;
+  --ink: #0b0b0e;
+  --ink-2: #1c1c22;
   --pink: #ff2d8a;
   --cyan: #22d8f2;
-  --lime: #dcff2e;
   --violet: #6b4cff;
-  --cream: #fff6e0;
-  --paper: #f4f1ff;
-  --lavender: #cfc8ef;
+  --lime: var(--pink);
+  --cream: #f2f1ec;
+  --paper: #fafaf7;
+  --lavender: #b4b2c0;
 
   /* cores: superfícies */
   --background: var(--night);
@@ -53,22 +56,22 @@
   /* cores: texto (todas com contraste >= 4.5:1 sobre --night e --night-2) */
   --foreground: var(--cream);
   --muted: var(--lavender);
-  --subtle: #a69ce0; /* ícones e placeholders */
+  --subtle: #8d8b99; /* ícones e placeholders */
 
   /* cores: marca e estados */
   --accent: var(--lime);
-  --accent-hover: var(--cyan);
-  --accent-soft: rgb(220 255 46 / 13%);
+  --accent-hover: var(--cream);
+  --accent-soft: rgb(255 45 138 / 16%);
   --accent-on-dark: var(--lime);
   --on-accent: var(--ink);
   --lapis: var(--cyan);
   --verdigris: var(--lime);
   --sienna: var(--pink);
   --success: var(--cyan);
-  --success-soft: rgb(34 216 242 / 14%);
-  --error: #ff8ab8;
-  --error-soft: rgb(255 45 138 / 16%);
-  --error-line: rgb(255 45 138 / 55%);
+  --success-soft: rgb(34 216 242 / 12%);
+  --error: #ff9a85;
+  --error-soft: rgb(255 120 90 / 14%);
+  --error-line: rgb(255 120 90 / 55%);
   --focus-ring: var(--pink);
 
   /* aliases antigos, mantidos para o CSS das páginas */
@@ -95,11 +98,17 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* tipografia: condensada para títulos, Archivo para texto, Dela Gothic só nas placas */
+  /*
+   * tipografia: 2 famílias. Archivo (eixo de largura) para texto e títulos —
+   * condensada nos títulos das páginas, larga no herói; JetBrains Mono para
+   * rótulos, números e a ficha técnica (o texto que "embaralha").
+   */
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-shoulders), Impact, "Arial Narrow", sans-serif;
-  --font-jp: var(--font-dela), sans-serif;
-  --font-mono: ui-monospace, monospace;
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-jp: var(--font-sans);
+  --display-stretch: 72%;
+  --display-stretch-wide: 118%;
   --font-size-caption: 12px;
   --font-size-label: 13px;
   --font-size-body: 16px;
@@ -119,11 +128,11 @@
   --radius-device: 30px;
   --radius-pill: 999px;
 
-  /* sombras: deslocadas e chapadas, como placa recortada */
-  --shadow-sm: 3px 3px 0 var(--ink);
-  --shadow-md: 6px 6px 0 var(--ink);
-  --shadow-lg: 10px 10px 0 var(--ink);
-  --shadow-pink: 8px 8px 0 var(--pink);
+  /* sombras: suaves, de profundidade (sem o deslocamento chapado do Letreiro) */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 35%);
+  --shadow-lg: 0 24px 64px rgb(0 0 0 / 45%);
+  --shadow-pink: 0 0 0 1px var(--pink), 0 16px 48px rgb(255 45 138 / 22%);
 
   /* layout e movimento */
   --header-height: 72px;
@@ -134,6 +143,9 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --duration-fast: 120ms;
   --duration: 180ms;
+  --duration-slow: 400ms;
+  /* troca de cena da home (cor do fundo entre etapas), não é interação */
+  --duration-scene: 700ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -171,9 +183,9 @@
   --color-ink-2: var(--ink-2);
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
-  --font-display: var(--font-shoulders), Impact, sans-serif;
-  --font-jp: var(--font-dela), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-jp: var(--font-archivo), sans-serif;
 
   /* rounded-control, rounded-card, rounded-panel */
   --radius-control: 0px;
@@ -200,4 +212,9 @@
   --text-h2--line-height: 30px;
   --text-h1: clamp(40px, 5vw + 12px, 72px);
   --text-h1--line-height: 0.9;
+}
+
+/* utilidade font-display do Tailwind (botões) com a mesma largura dos títulos */
+.font-display {
+  font-stretch: var(--display-stretch);
 }

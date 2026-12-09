@@ -49,6 +49,7 @@
 .phone-related h2,
 .phone-reviews__header h2 {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(32px, 3vw + 12px, 48px);
   font-weight: 900;
   letter-spacing: 0;
@@ -74,6 +75,7 @@
 .reviews-summary__score {
   color: var(--lime);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 64px;
   font-weight: 900;
   letter-spacing: 0;
@@ -96,7 +98,7 @@
 .comment-item__avatar {
   border-radius: 0;
   background: var(--pink);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: var(--font-weight-bold);
 }
 
@@ -120,6 +122,7 @@
 
 .comments-empty h3 {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 30px;
   font-weight: 800;
   line-height: 1;
@@ -166,6 +169,7 @@
 .phone-page .collection-empty h1,
 .phone-page .collection-error h1 {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 34px;
   font-weight: 900;
   text-transform: uppercase;
@@ -203,7 +207,7 @@
 .orb-photo {
   border-radius: var(--radius-device);
   background: var(--paper);
-  box-shadow: 10px 10px 0 var(--pink);
+  box-shadow: var(--shadow-pink);
 }
 
 .orb-art {
@@ -215,7 +219,7 @@
   margin-bottom: 10px;
   padding: 3px 8px;
   background: var(--pink);
-  color: #fff;
+  color: var(--on-accent);
   letter-spacing: 0.02em;
 }
 
@@ -243,7 +247,7 @@
   background: var(--ink);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow: 8px 8px 0 var(--cyan);
+  box-shadow: var(--shadow-pink);
 }
 
 .orb-tab {
@@ -295,7 +299,7 @@
 
 .orb-3d {
   border-radius: 0;
-  box-shadow: 10px 10px 0 var(--pink);
+  box-shadow: var(--shadow-pink);
 }
 
 /* ---------- busca do catálogo ---------- */
@@ -304,7 +308,7 @@
   border: 2px solid var(--ink);
   border-radius: 0;
   background: var(--ink);
-  box-shadow: 6px 6px 0 var(--pink);
+  box-shadow: var(--shadow-pink);
 }
 
 .catalog-search__option {
@@ -332,6 +336,7 @@
 .phone-form__section-header h2,
 .phone-preview__title {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 0;
@@ -341,6 +346,7 @@
 
 .phone-preview__model {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 30px;
   font-weight: 900;
   line-height: 1;
@@ -351,7 +357,7 @@
   border: 0;
   border-radius: 16px;
   background: var(--ink);
-  box-shadow: 6px 6px 0 var(--pink);
+  box-shadow: var(--shadow-pink);
 }
 
 .phone-preview__screen {

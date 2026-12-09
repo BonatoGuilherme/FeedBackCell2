@@ -81,6 +81,7 @@ html:has(.auth-shell) {
   margin: 0;
   color: var(--foreground);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(40px, 6vw, 56px);
   font-weight: 900;
   line-height: 0.9;
@@ -97,7 +98,7 @@ html:has(.auth-shell) {
 .auth-brand {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--night-deep) 0%, var(--night-2) 60%, #5b3f9e 100%);
+  background: linear-gradient(180deg, var(--night-deep) 0%, var(--night-2) 60%, var(--fog) 100%);
   color: var(--foreground);
   isolation: isolate;
 }
@@ -127,6 +128,7 @@ html:has(.auth-shell) {
 .auth-brand__title {
   margin: 0;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(40px, 3.6vw + 8px, 64px);
   font-weight: 900;
   line-height: 0.88;
@@ -183,7 +185,7 @@ html:has(.auth-shell) {
 
 .auth-brand__feature:nth-child(3) .auth-brand__feature-icon {
   background: var(--pink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .auth-brand__feature-icon svg {
@@ -194,6 +196,7 @@ html:has(.auth-shell) {
 .auth-brand__feature-title {
   display: block;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 22px;
   font-weight: 800;
   line-height: 1.1;

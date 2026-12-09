@@ -8,13 +8,15 @@
 
 .kicker {
   display: inline-block;
-  margin: 0 0 22px;
-  padding: 5px 10px;
-  background: var(--pink);
-  color: #fff;
-  font-size: 15px;
-  font-weight: var(--font-weight-bold);
-  line-height: 1.3;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line-strong);
+  color: var(--lime);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .text-link {
@@ -39,39 +41,47 @@
 
 .btn-sign {
   display: inline-flex;
+  min-height: 56px;
   align-items: center;
-  gap: 10px;
-  padding: 16px 26px 14px;
-  background: var(--cream);
-  box-shadow: 6px 6px 0 var(--ink);
-  color: var(--ink);
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground);
   font-family: var(--font-display);
-  font-size: 24px;
+  font-stretch: var(--display-stretch-wide);
+  font-size: 15px;
   font-weight: 800;
+  letter-spacing: 0.02em;
   line-height: 1;
+  text-transform: uppercase;
   transition:
-    transform 0.15s var(--ease),
-    box-shadow 0.15s var(--ease),
-    background-color 0.15s var(--ease);
+    transform var(--duration) var(--ease-out-expo),
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
 }
 
 .btn-sign--primary {
+  border-color: var(--lime);
   background: var(--lime);
+  color: var(--on-accent);
 }
 
 .btn-sign:hover {
-  background: var(--cyan);
-  box-shadow: 8px 8px 0 var(--ink);
-  transform: translate(-2px, -2px);
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--on-accent);
+  transform: translateY(-2px);
 }
 
 .btn-sign:active {
-  box-shadow: 3px 3px 0 var(--ink);
-  transform: translate(3px, 3px);
+  transform: translateY(1px);
 }
 
 .btn-sign:focus-visible {
-  outline: 3px solid var(--pink);
+  outline: 2px solid var(--lime);
   outline-offset: 4px;
 }
 
@@ -82,42 +92,32 @@
   }
 }
 
-/* ---------- placas verticais (texto decorativo em japonês) ---------- */
+/* ---------- rótulos verticais HUD (login e cadastro) ---------- */
 
 .vsign {
   position: absolute;
   display: flex;
   align-items: center;
-  padding: 14px 10px;
-  font-family: var(--font-jp);
-  letter-spacing: 0.08em;
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.2em;
   line-height: 1;
+  text-transform: uppercase;
   writing-mode: vertical-rl;
 }
 
 .vsign--1 {
-  background: var(--pink);
-  color: #fff;
-  font-size: 34px;
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--on-accent);
 }
 
 .vsign--2 {
-  background: var(--cyan);
-  color: var(--ink);
-  font-size: 24px;
-}
-
-.vsign--3 {
-  background: var(--lime);
-  color: var(--ink);
-  font-size: 22px;
-}
-
-.vsign--4 {
-  border: 4px solid var(--pink);
-  background: var(--cream);
-  color: var(--pink);
-  font-size: 20px;
+  color: var(--foreground);
 }
 
 /* ---------- cabeçalho de seção ---------- */
@@ -133,26 +133,37 @@
 .s-head__title {
   margin: 0;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(48px, 7vw, 104px);
   font-synthesis: none;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  line-height: 0.88;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
   text-transform: uppercase;
 }
 
 .s-head__jp {
   display: block;
-  margin-bottom: 10px;
-  font-family: var(--font-jp);
-  font-size: 24px;
-  font-synthesis: none;
-  font-weight: 400;
-  line-height: 1.2;
+  margin-bottom: var(--space-3);
+  color: var(--lime);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-label);
+  font-stretch: normal;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+/* a palavra de destaque dos títulos: gradiente das luzes do fundo (rosa → violeta → ciano) */
+.s-accent {
+  background: linear-gradient(90deg, var(--pink), var(--violet) 55%, var(--cyan));
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
 }
 
 .s-head__jp--cyan {
-  color: var(--cyan);
+  color: var(--lime);
 }
 
 .s-head__aside p {
@@ -210,6 +221,9 @@
   display: flex;
   height: 100%;
   flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--ink);
   color: var(--cream);
   transition:
@@ -218,8 +232,9 @@
 }
 
 .letreiro-card:hover {
+  border-color: var(--lime);
   box-shadow: var(--shadow-pink);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
 }
 
 .letreiro-card:focus-visible {
@@ -248,7 +263,7 @@
 
 .faixa-pink {
   background: var(--pink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .faixa-cyan {
@@ -263,7 +278,7 @@
 
 .faixa-violet {
   background: var(--violet);
-  color: #fff;
+  color: var(--cream);
 }
 
 .faixa-lime {
@@ -305,6 +320,7 @@
 .letreiro-card__model {
   overflow: hidden;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 34px;
   font-weight: 800;
   line-height: 0.95;
@@ -318,6 +334,7 @@
 .letreiro-card__rate {
   color: var(--lime);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 46px;
   font-weight: 900;
   line-height: 0.85;
@@ -339,8 +356,8 @@
   margin-top: 10px;
   padding-top: 10px;
   overflow: hidden;
-  border-top: 2px dashed #3d3577;
-  color: #e2dcff;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
   font-size: 15px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -360,7 +377,7 @@
 
 .letreiro-mini:hover,
 .letreiro-mini:focus-visible {
-  box-shadow: 6px 6px 0 var(--pink);
+  box-shadow: var(--shadow-pink);
 }
 
 .letreiro-mini__device {
@@ -388,6 +405,7 @@
 
 .letreiro-mini__model {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 22px;
   font-weight: 800;
   line-height: 1.05;
@@ -398,6 +416,7 @@
   margin-top: 2px;
   color: var(--lime);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 20px;
   font-weight: 900;
 }
