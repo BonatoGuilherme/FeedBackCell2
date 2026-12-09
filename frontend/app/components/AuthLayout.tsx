@@ -1,45 +1,45 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
-import Image from "next/image";
+import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { MotionConfig } from "motion/react";
 import Navigation from "./Navigation";
-import {
-  getServerSessionSnapshot,
-  getSessionSnapshot,
-  subscribeToSession,
-} from "@/src/lib/session";
+import { useHasSession } from "@/src/lib/useSession";
+import { hrefLogin } from "@/src/lib/rotas";
+import { sessaoExpirou } from "@/src/lib/session";
 
-const publicPaths = ["/login", "/register"];
+// telas de entrada: sem menu
+const authPaths = ["/login", "/register"];
+// o resto do site é aberto a visitantes; só estas rotas exigem conta
+const protectedPrefixes = ["/items"];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isPublicPage = publicPaths.includes(pathname);
-  const hasSession = useSyncExternalStore(
-    subscribeToSession,
-    getSessionSnapshot,
-    getServerSessionSnapshot,
-  );
+  const isAuthPage = authPaths.includes(pathname);
+  const needsSession = protectedPrefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const hasSession = useHasSession();
 
   useEffect(() => {
-    if (!isPublicPage && hasSession === false) {
-      router.replace("/login");
+    if (needsSession && hasSession === false) {
+      // token vencido ou 401 de alguma chamada: o login avisa que a sessão expirou
+      router.replace(hrefLogin(pathname, "login", { expirou: sessaoExpirou() }));
     }
-  }, [hasSession, isPublicPage, pathname, router]);
+  }, [hasSession, needsSession, pathname, router]);
 
-  if (isPublicPage) {
-    return <main>{children}</main>;
+  if (isAuthPage) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <main>{children}</main>
+      </MotionConfig>
+    );
   }
 
-  if (hasSession !== true) {
+  if (needsSession && hasSession !== true) {
     return (
       <main className="app-loading-screen">
         <div className="app-loading-screen__card" role="status" aria-live="polite">
-          <span className="app-loading-screen__mark" aria-hidden="true">
-            <Image src="/brand-mark.svg" alt="" width={44} height={44} unoptimized priority />
-          </span>
-          <span className="app-loading-screen__name" aria-hidden="true">
+          <span className="brand-sign brand-sign--lg" aria-hidden="true">
             FeedBack<span>CELL</span>
           </span>
           <span className="app-loading-screen__status">
@@ -51,10 +51,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     );
   }
 
+  // reducedMotion="user": com prefers-reduced-motion as animações do motion viram só fade
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Navigation />
       <main className="main-content">{children}</main>
-    </>
+      <footer className="app-footer">
+        <div className="app-footer__inner">
+          <span className="app-footer__warn">Projeto de demonstração: não use dados reais.</span>
+          <span>FeedBackCELL · nomes de aparelhos são marcas dos fabricantes</span>
+        </div>
+      </footer>
+    </MotionConfig>
   );
 }

@@ -1,61 +1,55 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
 import AuthLayout from "./components/AuthLayout";
-import { AmbientBackground } from "@/components/ui/ambient-background";
+import { SmoothScroll } from "@/components/ui/smooth-scroll";
 
 // fontes dentro do repositório (app/fonts, subconjunto latin do Google Fonts):
 // o build não depende de baixar nada da internet
-const geistSans = localFont({
-  src: "./fonts/Geist.woff2",
-  variable: "--font-geist-sans",
+// Archivo variável com eixo de largura (62–125%): a mesma família serve para o
+// texto, para os títulos condensados e para o título largo do herói
+const archivo = localFont({
+  src: "./fonts/Archivo.woff2",
+  variable: "--font-archivo",
   weight: "100 900",
   display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-const geistMono = localFont({
-  src: "./fonts/GeistMono.woff2",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
-
-// serifa renascentista para títulos e números de destaque
-const cormorant = localFont({
-  src: [
-    { path: "./fonts/CormorantGaramond.woff2", weight: "500 700", style: "normal" },
-    { path: "./fonts/CormorantGaramond-Italic.woff2", weight: "500 700", style: "italic" },
-  ],
-  variable: "--font-cormorant",
+// JetBrains Mono (OFL): rótulos, números e a ficha técnica que "embaralha"
+const jetbrains = localFont({
+  src: "./fonts/JetBrainsMono.woff2",
+  variable: "--font-jetbrains",
+  weight: "400 700",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "FeedBackCELL",
-  description: "Plataforma de feedback e comentários",
+  description: "Catálogo de celulares com fichas técnicas, fotos e avaliações",
   // ícones: app/icon.svg (aba) e app/apple-icon.png (tela inicial do iPhone)
 };
 
 export const viewport: Viewport = {
-  themeColor: "#110c07",
+  themeColor: "#09090b",
   colorScheme: "dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // a CSP usa nonce por requisição (proxy.ts): ler os cabeçalhos torna a
+  // renderização dinâmica, senão o HTML pré-gerado sairia sem o nonce
+  await headers();
   return (
-    <html
-      lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable}`}
-    >
+    <html lang="pt-BR" className={`${archivo.variable} ${jetbrains.variable}`}>
       <body>
-        {/* conexões antecipadas com o Sketchfab: o modelo 3D abre mais rápido */}
+        {/* conexão antecipada com o Sketchfab: a aba "Modelo 3D" do detalhe abre mais rápido */}
         <link rel="preconnect" href="https://sketchfab.com" />
-        <link rel="preconnect" href="https://static.sketchfab.com" crossOrigin="" />
-        <link rel="preconnect" href="https://media.sketchfab.com" crossOrigin="" />
-        <AmbientBackground />
+        <SmoothScroll />
         <AuthLayout>{children}</AuthLayout>
       </body>
     </html>

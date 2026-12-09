@@ -11,13 +11,6 @@
 - Mantenha os arquivos com menos de 500 linhas
 - Valide entradas nas fronteiras do sistema
 
-## Front-end / UI
-
-- Em qualquer tarefa de UI no `frontend/`, seguir o fluxo de front-end do CLAUDE.md global (`design-system` → `ui-ux-pro-max` → `ui-styling`).
-- Seguir o tema visual Renascença já existente (`frontend/app/styles/renaissance.css`, tokens em `globals.css`). Nada de introduzir um estilo novo sem pedido.
-- Ajustes triviais (um padding, um texto, um bug de lógica) não precisam da skill.
-- Depois de mudanças visuais, conferir o resultado no navegador.
-
 ## Vários terminais (worktrees)
 
 Pode haver mais de uma sessão do Claude trabalhando neste repositório ao mesmo tempo. Cada sessão tem um papel; descubra o seu pela pasta e pela branch (`git worktree list`, `git branch --show-current`) ou pergunte ao usuário.
@@ -47,7 +40,8 @@ feat/* · fix/* · chore/*  ──squash──►  dev  ──merge commit──
 - Arquivos compartilhados (`docker-compose*.yml`, `README.md`, `CLAUDE.md`, `.github/`, `infra/`, `package.json` e lockfiles) são do tech lead. Um dev que precisar mudar um deles pede ao tech lead ou avisa o usuário antes.
 - Antes de commitar: confira `git branch --show-current` e `git status`, faça `git add` só dos arquivos da sua tarefa (nunca `git add .`/`-A`) e revise `git diff --cached --stat`. Mudanças staged que não são suas ficam de fora.
 - Antes de abrir PR, veja se já existe PR ou branch para a mesma coisa (outra sessão pode ter feito) para não duplicar trabalho.
-- Cada worktree tem as próprias dependências (`pnpm install` em `frontend/`). O `docker compose` usa portas da máquina: só um worktree por vez sobe a stack; combine com o usuário antes de subir ou derrubar containers.
+- Cada worktree tem as próprias dependências (`pnpm install` em `frontend/`).
+- Teste manual no navegador acontece na **homologação**: o worktree `../FeedBackCELL-homolog`, com a branch em teste (padrão `dev`), sobe `docker compose -f docker-compose.yml -f docker-compose.homolog.yml up -d --build` em `localhost:3000`, com banco próprio e seed (usuários `*@seed.local`, senha `Seed@2026`). Os outros worktrees não sobem stack própria. Sobe sob demanda e fica no ar até o usuário dizer que terminou.
 
 ## Build e testes
 

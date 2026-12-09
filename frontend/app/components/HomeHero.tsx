@@ -1,79 +1,198 @@
 "use client";
 
 /**
- * Destaque da página inicial: texto à esquerda e, à direita, um celular real
- * (sorteado a cada visita) com sistemas e apps em órbita e etiquetas de
- * especificação flutuando em volta em profundidade.
+ * Topo cinematográfico da home (referências: microsite da Merrell e algo.tv).
+ *
+ * Uma seção alta com um palco preso na tela (position: sticky). Ao rolar, o
+ * celular 3D gira por 5 fases: o título, depois Tela, Câmera, Processador e
+ * Bateria, com os dados do aparelho mais recente do catálogo que tem ficha
+ * técnica (texto genérico quando a API está fora ou ninguém tem ficha).
+ *
+ * O three.js só é baixado no navegador e só com WebGL disponível; até lá, e
+ * com prefers-reduced-motion, aparece um celular estático em CSS no lugar.
  */
 
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Box, Camera, Cpu, Plus } from "lucide-react";
-import { PhoneOrbit } from "@/components/ui/phone-orbit";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { ArrowDown, ArrowRight, Plus } from "lucide-react";
+import { useHasSession } from "@/src/lib/useSession";
+import { hrefProtegido } from "@/src/lib/rotas";
+import { ScrambleText } from "@/components/ui/scramble-text";
+import { PalavraGigante, ladoMaisPerto, useAvanco } from "./PalavraGigante";
+import { useResumoCatalogo } from "./HomeStats";
+import type { TelaInfo } from "./PhoneCanvas";
 
+const PhoneCanvas = dynamic(() => import("./PhoneCanvas"), { ssr: false });
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+const decimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-const chips = [
-  { icon: Cpu, label: "Especificações", value: "11 campos", className: "hero-chip--a" },
-  { icon: Camera, label: "Foto em alta", value: "HD", className: "hero-chip--b" },
-  { icon: Box, label: "Modelo 3D", value: "interativo", className: "hero-chip--c" },
+type Etapa = { rotulo: string; titulo: string; valor: string };
+
+const GENERICO: Etapa[] = [
+  { rotulo: "01 / Tela", titulo: "Tela", valor: "Tamanho, resolução e tipo de painel, direto da ficha." },
+  { rotulo: "02 / Câmera", titulo: "Câmera", valor: "Sensores principal, ultrawide e frontal, lado a lado." },
+  { rotulo: "03 / Processador", titulo: "Processador", valor: "Chip, memória e armazenamento de cada versão." },
+  { rotulo: "04 / Bateria", titulo: "Bateria", valor: "Capacidade e carregamento, para comparar de verdade." },
 ];
 
+let webglCache: boolean | undefined;
+function temWebGL() {
+  if (webglCache === undefined) {
+    try {
+      const c = document.createElement("canvas");
+      webglCache = Boolean(c.getContext("webgl2") ?? c.getContext("webgl"));
+    } catch {
+      webglCache = false;
+    }
+  }
+  return webglCache;
+}
+const semAssinatura = () => () => {};
+
+/** Celular estático: enquanto o 3D carrega, sem WebGL ou com movimento reduzido. */
+function CelularEstatico({ tela }: { tela: TelaInfo }) {
+  return (
+    <div className="story__static" aria-hidden>
+      <div className="story__static-screen">
+        <span className="story__static-island" />
+        <small>FeedBackCELL / destaque</small>
+        <b>{tela.marca}</b>
+        <strong>{tela.modelo}</strong>
+        <small>Nota {tela.nota}</small>
+      </div>
+    </div>
+  );
+}
+
 export default function HomeHero() {
+  const logado = useHasSession();
   const reduce = useReducedMotion();
-  const rise = (delay: number) =>
-    reduce
-      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.3 } }
-      : {
-          initial: { opacity: 0, y: 18 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.5, delay: delay * 0.6, ease: EASE },
-        };
+  const secao = useRef<HTMLElement>(null);
+  const { estado, celulares } = useResumoCatalogo();
+  const [fase, setFase] = useState(0);
+  // no servidor é false (celular estático); no navegador, testa o WebGL uma vez
+  const webgl = useSyncExternalStore(semAssinatura, temWebGL, () => false);
+  const [visivel, setVisivel] = useState(true);
+
+  const { scrollYProgress } = useScroll({ target: secao, offset: ["start start", "end end"] });
+  useMotionValueEvent(scrollYProgress, "change", (p) => setFase(Math.min(4, Math.floor(p * 5))));
+  // o título some entre 0,12 e 0,22, enquanto a primeira palavra (TELA, a partir
+  // de 0,2) já entra; se a rolagem parar no meio, ele vai para o lado mais perto
+  const calcSaidaTitulo = useCallback((p: number) => Math.min(1, Math.max(0, (p - 0.12) / 0.1)), []);
+  const saidaTitulo = useAvanco(scrollYProgress, calcSaidaTitulo, ladoMaisPerto);
+  const tituloOpacidade = useTransform(saidaTitulo, [0, 1], [1, 0]);
+  const tituloY = useTransform(saidaTitulo, [0, 1], [0, -80]);
+
+  // a cor das luzes de fundo (HomeAurora) acompanha a etapa
+  useEffect(() => {
+    secao.current?.closest(".home-page")?.setAttribute("data-fase", String(fase));
+  }, [fase]);
+
+  // o 3D só desenha enquanto a seção está na tela
+  useEffect(() => {
+    const el = secao.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisivel(e.isIntersecting), { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const destaque = celulares.find((c) => c.especificacoes) ?? celulares[0];
+  const tela: TelaInfo = useMemo(
+    () => ({
+      marca: destaque?.marca ?? "Seu próximo",
+      modelo: destaque?.modelo ?? "celular",
+      nota: destaque && destaque.notaMedia !== null && destaque.avaliacoes ? decimal.format(destaque.notaMedia) : "—",
+    }),
+    [destaque],
+  );
+
+  const esp = destaque?.especificacoes;
+  const etapas: Etapa[] = GENERICO.map((g, i) => {
+    const real = esp ? [esp.tela, esp.camera, esp.hardware, esp.bateria][i] : null;
+    return real ? { ...g, valor: real } : g;
+  });
+
+  const com3d = webgl && !reduce;
 
   return (
-    <section className="hero card" aria-labelledby="home-title">
-      <div className="hero__copy">
-        <motion.p className="hero__eyebrow" {...rise(0.05)}>
-          <span aria-hidden>❦</span> Códice colaborativo de celulares
-        </motion.p>
-        <motion.h1 id="home-title" {...rise(0.15)}>
-          O catálogo de celulares que <em>se preenche sozinho.</em>
-        </motion.h1>
-        <motion.p className="hero__lead" {...rise(0.28)}>
-          Informe marca e modelo e o FeedBackCELL completa as especificações, a foto em alta
-          resolução e o modelo 3D. Depois, quem usa o aparelho conta o que achou.
-        </motion.p>
-        <motion.div className="hero__actions" {...rise(0.4)}>
-          <Link className="button button--primary hero__cta" href="/catalog">
-            Ver o catálogo
-            <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
-          </Link>
-          <Link className="button button--secondary hero__cta" href="/items/new">
-            <Plus size={17} strokeWidth={1.8} aria-hidden />
-            Adicionar celular
-          </Link>
-        </motion.div>
-      </div>
+    <section ref={secao} className="story" aria-labelledby="home-title">
+      {/* contorno das palavras gigantes: engorda a letra 2,5px e tira o miolo */}
+      <svg className="sr-only" aria-hidden focusable="false">
+        <filter id="contorno-letreiro">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="grosso" />
+          <feComposite in="grosso" in2="SourceAlpha" operator="out" result="borda" />
+          <feFlood floodColor="#f2f1ec" />
+          <feComposite in2="borda" operator="in" />
+        </filter>
+      </svg>
+      <div className="story__stage">
+        <div className="story__phone">
+          {com3d ? <PhoneCanvas progresso={scrollYProgress} tela={tela} rodando={visivel} /> : <CelularEstatico tela={tela} />}
+        </div>
 
-      <motion.div
-        className="hero-stage"
-        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9, rotateY: -25 }}
-        animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-        transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-      >
-        <PhoneOrbit className="hero-stage__orbit" modo="3d">
-          {chips.map(({ icon: Icon, label, value, className }) => (
-            <span key={label} className={`hero-chip ${className}`} aria-hidden>
-              <Icon size={15} strokeWidth={1.8} />
-              <span>
-                {label}
-                <strong>{value}</strong>
-              </span>
-            </span>
-          ))}
-        </PhoneOrbit>
-      </motion.div>
+        {/* fase 0: título */}
+        <motion.div className="story__intro" data-off={fase > 0 || undefined} style={{ opacity: tituloOpacidade, y: tituloY }}>
+          <p className="story__meta">
+            <span>[ 00 ]</span> Catálogo colaborativo de celulares
+          </p>
+          <h1 id="home-title" className="story__title">
+            FeedBack
+            <span className="s-accent">CELL</span>
+          </h1>
+          <p className="story__lede">
+            Informe marca e modelo e o FeedBackCELL completa a ficha técnica e a foto. Depois, quem usa o aparelho conta o
+            que achou e dá uma nota.
+          </p>
+          <div className="btns">
+            <Link className="btn-sign btn-sign--primary" href="/catalogo">
+              Ver o catálogo
+              <ArrowRight className="size-5" strokeWidth={2.4} aria-hidden />
+            </Link>
+            <Link className="btn-sign" href={hrefProtegido("/items/new", logado)}>
+              <Plus className="size-5" strokeWidth={2.4} aria-hidden />
+              Adicionar celular
+            </Link>
+          </div>
+          <p className="story__hint" aria-hidden>
+            <ArrowDown className="size-4" /> Role para ver a ficha
+          </p>
+        </motion.div>
+
+        {/* fases 1 a 4: a ficha técnica do destaque */}
+        <div className="story__steps">
+          <p className="story__device" data-on={fase > 0 || undefined}>
+            {estado === "carregando" ? "Carregando o destaque…" : destaque ? `${destaque.marca} ${destaque.modelo}` : "Ficha técnica"}
+          </p>
+          <ol className="story__list">
+            {etapas.map((e, i) => (
+              <li
+                key={e.titulo}
+                className={`story__step ${i % 2 ? "story__step--right" : ""}`}
+                data-on={fase === i + 1 || undefined}
+              >
+                <PalavraGigante
+                  texto={e.titulo}
+                  progresso={scrollYProgress}
+                  inicio={(i + 1) / 5}
+                  fim={(i + 2) / 5}
+                />
+                <div className="story__info">
+                  <span className="story__label">{e.rotulo}</span>
+                  <ScrambleText className="story__value" texto={e.valor} ativo={fase === i + 1} duracao={900} />
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ol className="story__dots" aria-hidden>
+            {etapas.map((e, i) => (
+              <li key={e.titulo} data-on={fase === i + 1 || undefined} />
+            ))}
+          </ol>
+        </div>
+      </div>
     </section>
   );
 }

@@ -226,6 +226,9 @@ export type AparelhoEspecificacoes = {
   /** Crédito e link da foto em alta resolução (a licença exige atribuição). */
   creditoImagem: string | null;
   creditoImagemUrl: string | null;
+  /** Fonte da ficha técnica (ex.: "Ficha: GSMArena") e o link dela, só http(s). */
+  creditoFicha: string | null;
+  creditoFichaUrl: string | null;
   lancamento: string | null;
   tela: string | null;
   hardware: string | null;
@@ -258,7 +261,7 @@ export type ResultadoEspecificacoes = {
 };
 
 const CAMPOS_APARELHO = [
-  "nome", "fabricante", "imagem", "imagemHd", "creditoImagem", "creditoImagemUrl",
+  "nome", "fabricante", "imagem", "imagemHd", "creditoImagem", "creditoImagemUrl", "creditoFicha", "creditoFichaUrl",
   "lancamento", "tela", "hardware", "armazenamento", "camera", "bateria", "peso",
   "espessura", "cores", "precoLancamento", "precoEstimado",
 ] as const;
@@ -278,6 +281,7 @@ function parseAparelho(value: unknown): AparelhoEspecificacoes | null {
   }
   if (aparelho.imagemHd && !URL_IMAGEM_HD.test(aparelho.imagemHd)) aparelho.imagemHd = null;
   if (aparelho.creditoImagemUrl && !URL_CREDITO.test(aparelho.creditoImagemUrl)) aparelho.creditoImagemUrl = null;
+  if (aparelho.creditoFichaUrl && !/^https?:\/\//i.test(aparelho.creditoFichaUrl)) aparelho.creditoFichaUrl = null;
   return aparelho;
 }
 
@@ -328,4 +332,26 @@ export async function buscarEspecificacoes(
 /** Um celular pelo id (para abrir direto o celular escolhido na home). */
 export async function buscarCelular(idcelular: number, signal?: AbortSignal): Promise<Celular> {
   return parseCelular(await apiFetch(`/celulares/${idcelular}`, { signal }));
+}
+
+/** Saldo da busca automática: créditos da MobileAPI e se o usuário ainda tem a busca de hoje. */
+export type CreditosBusca = {
+  restantesMes: number | null;
+  restantesHoje: number | null;
+  usuarioPodeBuscarHoje: boolean;
+};
+
+const inteiroOuNull = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null);
+
+/** GET /celulares/especificacoes/creditos (exige login; 503 com o specs-service fora). */
+export async function buscarCreditosEspecificacoes(token: string, signal?: AbortSignal): Promise<CreditosBusca> {
+  const payload = await apiFetch("/celulares/especificacoes/creditos", { token, signal });
+  if (!isRecord(payload) || typeof payload.usuarioPodeBuscarHoje !== "boolean") {
+    throw new Error("A API retornou o saldo de buscas em formato inválido.");
+  }
+  return {
+    restantesMes: inteiroOuNull(payload.restantesMes),
+    restantesHoje: inteiroOuNull(payload.restantesHoje),
+    usuarioPodeBuscarHoje: payload.usuarioPodeBuscarHoje,
+  };
 }

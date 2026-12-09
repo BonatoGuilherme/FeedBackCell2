@@ -1,372 +1,506 @@
-/* Página inicial em formato de painel: app/page.tsx, HomeHero.tsx, HomeStats.tsx */
+/* Página inicial "Letreiro no escuro", topo: luzes de fundo, palco preso com o celular 3D e as etapas da ficha (app/page.tsx e HomeHero.tsx). O resto fica em home-secoes.css. */
 
 .home-page {
-  display: grid;
-  gap: var(--space-6);
-}
-
-/* ---------- destaque ---------- */
-
-.hero {
   position: relative;
-  display: grid;
-  min-height: 460px;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: var(--space-8);
-  overflow: hidden;
-  padding: clamp(28px, 4vw, 56px);
-  border-radius: var(--radius-panel);
+  overflow-x: clip;
+  isolation: isolate;
 }
 
-/* moldura dourada fina, como uma pintura emoldurada */
-.hero::before {
+/* ---------- luzes de fundo (gradiente de malha) + granulado ----------
+   As cores são propriedades registradas (@property) para poderem transicionar
+   quando a etapa muda; --mx/--my (mouse) e --rolagem vêm do HomeAurora.tsx. */
+
+@property --luz-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 45 138 / 70%);
+}
+
+@property --luz-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(107 76 255 / 75%);
+}
+
+@property --luz-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(34 216 242 / 45%);
+}
+
+.home-aurora {
+  --mx: 0;
+  --my: 0;
+  --rolagem: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--night);
+  pointer-events: none;
+  transition:
+    --luz-1 var(--duration-scene) var(--ease),
+    --luz-2 var(--duration-scene) var(--ease),
+    --luz-3 var(--duration-scene) var(--ease);
+}
+
+.home-aurora span {
   position: absolute;
-  inset: 10px;
-  border: 1px solid rgb(230 194 122 / 12%);
-  border-radius: calc(var(--radius-panel) - 6px);
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  opacity: 0.65;
+  will-change: transform;
+}
+
+.home-aurora span:nth-child(1) {
+  top: -20vmax;
+  left: -10vmax;
+  background: radial-gradient(closest-side, var(--luz-1), transparent);
+  translate: calc(var(--mx) * -10vw) calc(var(--my) * -10vh + var(--rolagem) * 40vh);
+  animation: aurora-a 9s ease-in-out infinite alternate;
+}
+
+.home-aurora span:nth-child(2) {
+  top: 10vmax;
+  right: -20vmax;
+  background: radial-gradient(closest-side, var(--luz-2), transparent);
+  translate: calc(var(--mx) * 14vw) calc(var(--my) * 14vh - var(--rolagem) * 30vh);
+  animation: aurora-b 11s ease-in-out infinite alternate;
+}
+
+.home-aurora span:nth-child(3) {
+  bottom: -30vmax;
+  left: 20vmax;
+  background: radial-gradient(closest-side, var(--luz-3), transparent);
+  translate: calc(var(--mx) * -6vw + var(--rolagem) * -30vw) calc(var(--my) * 8vh);
+  animation: aurora-c 13s ease-in-out infinite alternate;
+}
+
+/* cor dominante por etapa: Tela rosa, Câmera violeta, Processador ciano, Bateria rosa + violeta */
+.home-page[data-fase="1"] .home-aurora {
+  --luz-1: rgb(255 45 138 / 85%);
+  --luz-2: rgb(255 45 138 / 45%);
+  --luz-3: rgb(107 76 255 / 35%);
+}
+
+.home-page[data-fase="2"] .home-aurora {
+  --luz-1: rgb(107 76 255 / 85%);
+  --luz-2: rgb(107 76 255 / 70%);
+  --luz-3: rgb(34 216 242 / 35%);
+}
+
+.home-page[data-fase="3"] .home-aurora {
+  --luz-1: rgb(34 216 242 / 60%);
+  --luz-2: rgb(107 76 255 / 45%);
+  --luz-3: rgb(34 216 242 / 70%);
+}
+
+.home-page[data-fase="4"] .home-aurora {
+  --luz-1: rgb(255 45 138 / 80%);
+  --luz-2: rgb(107 76 255 / 80%);
+  --luz-3: rgb(255 45 138 / 40%);
+}
+
+/* granulado de filme por cima das luzes */
+.home-aurora::after {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.08;
   content: "";
+}
+
+@keyframes aurora-a {
+  to {
+    transform: translate3d(40vw, 30vh, 0) scale(1.3);
+  }
+}
+
+@keyframes aurora-b {
+  to {
+    transform: translate3d(-45vw, 30vh, 0) scale(0.8);
+  }
+}
+
+@keyframes aurora-c {
+  to {
+    transform: translate3d(30vw, -50vh, 0) scale(1.25);
+  }
+}
+
+/* ---------- palco preso: a seção tem 5 telas de altura, o palco fica fixo ---------- */
+
+.story {
+  position: relative;
+  height: 520svh;
+}
+
+.story__stage {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+  overflow: hidden;
+}
+
+/* o celular fica atrás dos textos (a palavra em contorno deixa ele aparecer) */
+.story__phone {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   pointer-events: none;
 }
 
-.hero__copy {
-  position: relative;
-  z-index: 1;
+.story__canvas {
+  width: 100%;
+  height: 100%;
 }
 
-.hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-5);
-  color: var(--accent-on-dark);
-  font-size: var(--font-size-caption);
+/* ---------- fase 0: título ---------- */
+
+/* centrado por flex (o motion usa o transform para o fade ao rolar) */
+.story__intro {
+  position: absolute;
+  inset: 0 var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.story__meta,
+.story__label,
+.story__device,
+.story__hint {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.hero__eyebrow span {
-  font-size: 15px;
-  letter-spacing: 0;
+.story__meta {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
 }
 
-.hero h1 {
-  max-width: 14ch;
+.story__meta span {
+  color: var(--pink);
+}
+
+.story__title {
   margin: 0;
-  color: var(--foreground);
-  font-size: clamp(40px, 4.4vw + 8px, 72px);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 0.98;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 13vw, 340px);
+  font-stretch: var(--display-stretch-wide);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.84;
+  text-transform: uppercase;
 }
 
-.hero h1 em {
-  background: linear-gradient(100deg, #f0d395 0%, var(--accent) 45%, var(--sienna) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-style: italic;
+.story__title .s-accent {
+  display: block;
 }
 
-.hero__lead {
-  max-width: 50ch;
-  margin: var(--space-5) 0 0;
+.story__lede {
+  max-width: 30em;
+  margin: var(--space-6) 0 var(--space-8);
   color: var(--muted);
   font-size: var(--font-size-lead);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
-.hero__actions {
+.story__hint {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-8);
-}
-
-.hero__cta {
-  min-height: 46px;
-  padding: 0 var(--space-5);
-  font-size: 15px;
-}
-
-/* palco da vitrine (celular real com órbitas) */
-.hero-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  transform-style: preserve-3d;
-}
-
-.hero-stage__orbit {
-  width: min(100%, 440px);
-}
-
-/* etiquetas flutuando em volta do celular */
-.hero-chip {
-  position: absolute;
-  z-index: 2;
-  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 8px 12px;
-  border: 1px solid var(--glass-edge);
-  border-radius: 12px;
-  background: var(--glass-highlight), rgb(29 21 13 / 72%);
-  box-shadow: var(--shadow-md);
-  color: var(--accent-on-dark);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  margin: var(--space-8) 0 0;
+  color: var(--subtle);
+}
+
+/* ---------- fases 1 a 4: a ficha técnica ---------- */
+
+.story__steps {
+  position: absolute;
+  inset: 0;
+  width: calc(100% - 2 * var(--gutter));
+  margin-inline: auto;
   pointer-events: none;
 }
 
-.hero-chip span {
-  display: grid;
-  color: var(--subtle);
-  font-size: 11px;
-  line-height: 1.25;
-}
-
-.hero-chip strong {
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: var(--font-weight-semibold);
-}
-
-.hero-chip--a {
-  top: 12%;
-  left: 2%;
-  animation: float-a 7s ease-in-out infinite;
-}
-
-.hero-chip--b {
-  top: 44%;
-  right: 0;
-  animation: float-b 8s ease-in-out infinite;
-}
-
-.hero-chip--c {
-  bottom: 10%;
-  left: 10%;
-  animation: float-a 9s ease-in-out infinite reverse;
-}
-
-@keyframes float-a {
-  50% {
-    transform: translate3d(0, -12px, 40px) rotateY(10deg);
-  }
-}
-
-@keyframes float-b {
-  50% {
-    transform: translate3d(0, 10px, 60px) rotateY(-12deg);
-  }
-}
-
-/* ---------- indicadores ---------- */
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.stat {
-  --tone: var(--accent);
-  overflow: hidden;
-  padding: var(--space-5);
-}
-
-.stat--lapis {
-  --tone: var(--lapis);
-}
-
-.stat--verdigris {
-  --tone: var(--verdigris);
-}
-
-.stat--sienna {
-  --tone: var(--sienna);
-}
-
-.stat__icon {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--tone) 16%, transparent);
-  color: color-mix(in srgb, var(--tone) 70%, white);
-}
-
-.stat__label {
-  margin: var(--space-4) 0 0;
-  color: var(--muted);
-  font-size: var(--font-size-label);
-}
-
-.stat__value {
-  min-height: 44px;
-  margin: var(--space-1) 0 0;
-  overflow: hidden;
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-weight: 600;
-  line-height: 1.1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.stat__value--small {
-  font-size: 28px;
-  line-height: 44px;
-}
-
-.stat__foot {
-  margin: var(--space-1) 0 0;
-  color: var(--subtle);
-  font-size: var(--font-size-caption);
-}
-
-.stat__skeleton {
-  display: inline-block;
-  width: 60%;
-  height: 28px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, var(--surface-soft), rgb(239 227 204 / 12%), var(--surface-soft));
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
-  vertical-align: middle;
-}
-
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-/* barra de cor na base do card, como no painel de referência */
-.stat__bar {
+.story__device {
   position: absolute;
-  right: var(--space-5);
-  bottom: 0;
-  left: var(--space-5);
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--tone), transparent);
-  opacity: 0.8;
+  top: var(--space-8);
+  left: 0;
+  margin: 0;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease);
 }
 
-/* ---------- como funciona ---------- */
-
-.home-steps {
-  margin-top: var(--space-6);
+.story__device[data-on] {
+  opacity: 1;
 }
 
-.home-steps__list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+.story__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-step {
-  overflow: hidden;
-  padding: var(--space-6);
-}
-
-.home-step__numeral {
+/* cada etapa ocupa o palco inteiro: a palavra gigante no meio, atrás do celular,
+   e a ficha pequena embaixo, do lado oposto ao aparelho */
+.story__step {
   position: absolute;
-  top: -10px;
-  right: 14px;
-  color: rgb(230 194 122 / 9%);
+  inset: 0;
+}
+
+.story__word {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 110px;
-  font-style: italic;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.home-step__icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid rgb(230 194 122 / 30%);
-  border-radius: 11px;
-  background: var(--accent-soft);
-  color: var(--accent-on-dark);
-}
-
-.home-step h3 {
-  margin: var(--space-5) 0 0;
+  /* cabe na largura: cerca de 0,6em por letra com a fonte estreita */
+  font-size: min(26vw, (100vw - 2 * var(--gutter)) / (var(--letras) * 0.6));
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  /* sem espaçamento negativo: no contorno as letras sobrepostas apareceriam */
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  /* só o contorno: o celular atrás aparece por dentro das letras. O contorno
+     vem do filtro SVG #contorno-letreiro (HomeHero.tsx), não do text-stroke:
+     a fonte variável guarda traços sobrepostos (o acento do Â) e o text-stroke
+     desenharia um "X" por dentro deles */
   color: var(--foreground);
+  filter: url("#contorno-letreiro");
+}
+
+/* a máscara corta a letra enquanto ela sobe; o respiro em cima guarda o acento */
+.story__mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-top: 0.14em;
+  line-height: 0.86;
+}
+
+.story__char {
+  display: inline-block;
+}
+
+.story__info {
+  position: absolute;
+  bottom: var(--space-12);
+  left: 0;
+  width: min(440px, 100%);
+  opacity: 0;
+  transform: translateY(var(--space-3));
+  transition:
+    opacity var(--duration-slow) var(--ease),
+    transform var(--duration-slow) var(--ease-out-expo);
+}
+
+.story__step--right .story__info {
+  right: 0;
+  left: auto;
+}
+
+.story__step[data-on] .story__info {
+  opacity: 1;
+  transform: none;
+}
+
+.story__label {
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--pink);
+}
+
+.story__value {
+  display: block;
+  max-width: 28em;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+}
+
+.story__dots {
+  position: absolute;
+  bottom: var(--space-8);
+  left: 50%;
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(-50%);
+}
+
+.story__dots li {
+  width: 24px;
+  height: 2px;
+  background: var(--line-strong);
+  transition:
+    width var(--duration-slow) var(--ease-out-expo),
+    background-color var(--duration-slow) var(--ease);
+}
+
+.story__dots li[data-on] {
+  width: 48px;
+  background: var(--pink);
+}
+
+/* ---------- celular estático (sem WebGL, carregando ou movimento reduzido) ---------- */
+
+.story__static {
+  position: absolute;
+  top: 50%;
+  right: max(var(--gutter), (100% - var(--content-width)) / 2 + 64px);
+  width: min(280px, 60vw);
+  aspect-ratio: 9 / 19;
+  padding: 10px;
+  border-radius: 44px;
+  background: linear-gradient(145deg, #2c2c36, #0b0b0e 60%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(242 241 236 / 20%),
+    var(--shadow-lg);
+  transform: translateY(-50%) rotate(-6deg);
+}
+
+.story__static-screen {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  overflow: hidden;
+  padding: var(--space-6) var(--space-4);
+  border-radius: 34px;
+  background:
+    radial-gradient(70% 40% at 20% 20%, rgb(255 45 138 / 80%), transparent),
+    radial-gradient(70% 40% at 90% 55%, rgb(107 76 255 / 80%), transparent),
+    radial-gradient(70% 40% at 30% 95%, rgb(34 216 242 / 50%), transparent),
+    var(--night);
+}
+
+.story__static-island {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.story__static-screen small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.story__static-screen b {
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.story__static-screen strong {
   font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 34px;
+  font-stretch: var(--display-stretch-wide);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
 }
 
-.home-step p {
-  margin: var(--space-2) 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
+/* ---------- responsivo: no celular o aparelho fica em cima e o texto embaixo ---------- */
 
-/* ---------- catálogo resumido ---------- */
-
-.home-page + .overview-page .overview-catalog {
-  margin-top: var(--space-12);
-}
-
-/* ---------- responsivo ---------- */
-
-@media (max-width: 1100px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 960px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+@media (max-width: 767px) {
+  .story {
+    height: 480svh;
   }
 
-  .hero-stage__orbit {
-    width: min(100%, 380px);
+  .story__intro {
+    justify-content: flex-end;
+    padding-bottom: calc(var(--space-16) + var(--space-6));
   }
 
-  .home-steps__list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 520px) {
-  .stats {
-    grid-template-columns: minmax(0, 1fr);
+  .story__title {
+    font-size: 15vw;
+    font-stretch: 100%;
   }
 
-  .hero {
-    padding: var(--space-6) var(--space-5);
+  .story__meta {
+    font-size: var(--font-size-caption);
   }
 
+  /* no celular o texto de apoio sai: o aparelho e o título já ocupam a tela */
+  .story__lede {
+    display: none;
+  }
 
+  .story__intro .btns {
+    margin-top: var(--space-6);
+  }
 
-  .hero-chip--b {
-    right: -4px;
+  .story__hint {
+    display: none;
+  }
+
+  /* acima da barra de navegação fixa do celular */
+  .story__info,
+  .story__step--right .story__info {
+    bottom: calc(var(--space-16) + var(--space-6));
+    width: 100%;
+  }
+
+  .story__static {
+    top: 22%;
+    right: 50%;
+    width: 150px;
+    transform: translate(50%, -50%) rotate(-6deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-chip {
+  .home-aurora span {
     animation: none;
+  }
+
+  .story__info,
+  .story__device,
+  .story__dots li {
+    transition: none;
+  }
+
+  .home-aurora {
+    transition: none;
+  }
+
+  /* sem a animação presa à rolagem: letras paradas, e cada texto só na própria fase */
+  .story__char,
+  .story__intro {
+    transform: none !important;
+  }
+
+  .story__intro[data-off],
+  .story__word {
+    visibility: hidden;
+  }
+
+  .story__step[data-on] .story__word {
+    visibility: visible;
   }
 }
