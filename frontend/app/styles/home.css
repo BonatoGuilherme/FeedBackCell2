@@ -6,15 +6,42 @@
   isolation: isolate;
 }
 
-/* ---------- luzes de fundo (gradiente de malha) + granulado ---------- */
+/* ---------- luzes de fundo (gradiente de malha) + granulado ----------
+   As cores são propriedades registradas (@property) para poderem transicionar
+   quando a etapa muda; --mx/--my (mouse) e --rolagem vêm do HomeAurora.tsx. */
+
+@property --luz-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 45 138 / 70%);
+}
+
+@property --luz-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(107 76 255 / 75%);
+}
+
+@property --luz-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(34 216 242 / 45%);
+}
 
 .home-aurora {
+  --mx: 0;
+  --my: 0;
+  --rolagem: 0;
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   background: var(--night);
   pointer-events: none;
+  transition:
+    --luz-1 var(--duration-scene) var(--ease),
+    --luz-2 var(--duration-scene) var(--ease),
+    --luz-3 var(--duration-scene) var(--ease);
 }
 
 .home-aurora span {
@@ -22,29 +49,57 @@
   width: 60vmax;
   height: 60vmax;
   border-radius: 50%;
-  opacity: 0.55;
+  opacity: 0.65;
   will-change: transform;
 }
 
 .home-aurora span:nth-child(1) {
   top: -20vmax;
   left: -10vmax;
-  background: radial-gradient(closest-side, rgb(255 45 138 / 70%), transparent);
-  animation: aurora-a 26s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, var(--luz-1), transparent);
+  translate: calc(var(--mx) * -10vw) calc(var(--my) * -10vh + var(--rolagem) * 40vh);
+  animation: aurora-a 9s ease-in-out infinite alternate;
 }
 
 .home-aurora span:nth-child(2) {
   top: 10vmax;
   right: -20vmax;
-  background: radial-gradient(closest-side, rgb(107 76 255 / 75%), transparent);
-  animation: aurora-b 32s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, var(--luz-2), transparent);
+  translate: calc(var(--mx) * 14vw) calc(var(--my) * 14vh - var(--rolagem) * 30vh);
+  animation: aurora-b 11s ease-in-out infinite alternate;
 }
 
 .home-aurora span:nth-child(3) {
   bottom: -30vmax;
   left: 20vmax;
-  background: radial-gradient(closest-side, rgb(34 216 242 / 45%), transparent);
-  animation: aurora-c 38s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, var(--luz-3), transparent);
+  translate: calc(var(--mx) * -6vw + var(--rolagem) * -30vw) calc(var(--my) * 8vh);
+  animation: aurora-c 13s ease-in-out infinite alternate;
+}
+
+/* cor dominante por etapa: Tela rosa, Câmera violeta, Processador ciano, Bateria rosa + violeta */
+.home-page[data-fase="1"] .home-aurora {
+  --luz-1: rgb(255 45 138 / 85%);
+  --luz-2: rgb(255 45 138 / 45%);
+  --luz-3: rgb(107 76 255 / 35%);
+}
+
+.home-page[data-fase="2"] .home-aurora {
+  --luz-1: rgb(107 76 255 / 85%);
+  --luz-2: rgb(107 76 255 / 70%);
+  --luz-3: rgb(34 216 242 / 35%);
+}
+
+.home-page[data-fase="3"] .home-aurora {
+  --luz-1: rgb(34 216 242 / 60%);
+  --luz-2: rgb(107 76 255 / 45%);
+  --luz-3: rgb(34 216 242 / 70%);
+}
+
+.home-page[data-fase="4"] .home-aurora {
+  --luz-1: rgb(255 45 138 / 80%);
+  --luz-2: rgb(107 76 255 / 80%);
+  --luz-3: rgb(255 45 138 / 40%);
 }
 
 /* granulado de filme por cima das luzes */
@@ -52,26 +107,25 @@
   position: absolute;
   inset: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-  opacity: 0.18;
+  opacity: 0.08;
   content: "";
 }
 
 @keyframes aurora-a {
   to {
-    transform: translate3d(30vw, 20vh, 0) scale(1.2);
+    transform: translate3d(40vw, 30vh, 0) scale(1.3);
   }
 }
 
 @keyframes aurora-b {
   to {
-    transform: translate3d(-35vw, 25vh, 0) scale(0.85);
+    transform: translate3d(-45vw, 30vh, 0) scale(0.8);
   }
 }
 
 @keyframes aurora-c {
   to {
-    transform: translate3d(20vw, -40vh, 0) scale(1.15);
+    transform: translate3d(30vw, -50vh, 0) scale(1.25);
   }
 }
 
@@ -89,9 +143,12 @@
   overflow: hidden;
 }
 
+/* o celular fica atrás dos textos (a palavra em contorno deixa ele aparecer) */
 .story__phone {
   position: absolute;
+  z-index: 0;
   inset: 0;
+  pointer-events: none;
 }
 
 .story__canvas {
@@ -104,9 +161,8 @@
 /* centrado por flex (o motion usa o transform para o fade ao rolar) */
 .story__intro {
   position: absolute;
-  inset: 0 auto 0 max(var(--gutter), (100% - var(--content-width)) / 2);
+  inset: 0 var(--gutter);
   display: flex;
-  width: min(600px, 100% - 2 * var(--gutter));
   flex-direction: column;
   justify-content: center;
 }
@@ -136,7 +192,7 @@
 .story__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(56px, 7.6vw, 128px);
+  font-size: clamp(64px, 13vw, 340px);
   font-stretch: var(--display-stretch-wide);
   font-weight: 800;
   letter-spacing: -0.05em;
@@ -169,7 +225,7 @@
 .story__steps {
   position: absolute;
   inset: 0;
-  width: min(100% - 2 * var(--gutter), var(--content-width));
+  width: calc(100% - 2 * var(--gutter));
   margin-inline: auto;
   pointer-events: none;
 }
@@ -194,41 +250,77 @@
   list-style: none;
 }
 
+/* cada etapa ocupa o palco inteiro: a palavra gigante no meio, atrás do celular,
+   e a ficha pequena embaixo, do lado oposto ao aparelho */
 .story__step {
   position: absolute;
+  inset: 0;
+}
+
+.story__word {
+  position: absolute;
   top: 50%;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--font-display);
+  /* cabe na largura: cerca de 0,6em por letra com a fonte estreita */
+  font-size: min(26vw, (100vw - 2 * var(--gutter)) / (var(--letras) * 0.6));
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  /* sem espaçamento negativo: no contorno as letras sobrepostas apareceriam */
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  /* só o contorno: o celular atrás aparece por dentro das letras. O contorno
+     vem do filtro SVG #contorno-letreiro (HomeHero.tsx), não do text-stroke:
+     a fonte variável guarda traços sobrepostos (o acento do Â) e o text-stroke
+     desenharia um "X" por dentro deles */
+  color: var(--foreground);
+  filter: url("#contorno-letreiro");
+}
+
+/* a máscara corta a letra enquanto ela sobe; o respiro em cima guarda o acento */
+.story__mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-top: 0.14em;
+  line-height: 0.86;
+}
+
+.story__char {
+  display: inline-block;
+}
+
+.story__info {
+  position: absolute;
+  bottom: var(--space-12);
   left: 0;
   width: min(440px, 100%);
   opacity: 0;
-  transform: translateY(calc(-50% + 24px));
+  transform: translateY(var(--space-3));
   transition:
     opacity var(--duration-slow) var(--ease),
     transform var(--duration-slow) var(--ease-out-expo);
 }
 
-.story__step--right {
+.story__step--right .story__info {
   right: 0;
   left: auto;
 }
 
-.story__step[data-on] {
+.story__step[data-on] .story__info {
   opacity: 1;
-  transform: translateY(-50%);
+  transform: none;
 }
 
 .story__label {
+  display: block;
+  margin-bottom: var(--space-3);
   color: var(--pink);
-}
-
-.story__step-title {
-  margin: var(--space-2) 0 var(--space-4);
-  font-family: var(--font-display);
-  font-size: clamp(56px, 7vw, 112px);
-  font-stretch: var(--display-stretch);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 0.9;
-  text-transform: uppercase;
 }
 
 .story__value {
@@ -342,11 +434,11 @@
 
   .story__intro {
     justify-content: flex-end;
-    padding-bottom: var(--space-10);
+    padding-bottom: calc(var(--space-16) + var(--space-6));
   }
 
   .story__title {
-    font-size: 17vw;
+    font-size: 15vw;
     font-stretch: 100%;
   }
 
@@ -367,18 +459,11 @@
     display: none;
   }
 
-  .story__step,
-  .story__step--right {
-    top: auto;
-    right: 0;
-    bottom: var(--space-12);
-    left: 0;
+  /* acima da barra de navegação fixa do celular */
+  .story__info,
+  .story__step--right .story__info {
+    bottom: calc(var(--space-16) + var(--space-6));
     width: 100%;
-    transform: translateY(24px);
-  }
-
-  .story__step[data-on] {
-    transform: none;
   }
 
   .story__static {
@@ -394,9 +479,28 @@
     animation: none;
   }
 
-  .story__step,
+  .story__info,
   .story__device,
   .story__dots li {
     transition: none;
+  }
+
+  .home-aurora {
+    transition: none;
+  }
+
+  /* sem a animação presa à rolagem: letras paradas, e cada texto só na própria fase */
+  .story__char,
+  .story__intro {
+    transform: none !important;
+  }
+
+  .story__intro[data-off],
+  .story__word {
+    visibility: hidden;
+  }
+
+  .story__step[data-on] .story__word {
+    visibility: visible;
   }
 }

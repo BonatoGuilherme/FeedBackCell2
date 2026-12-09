@@ -12,7 +12,7 @@
  * com prefers-reduced-motion, aparece um celular estático em CSS no lugar.
  */
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
@@ -20,6 +20,7 @@ import { ArrowDown, ArrowRight, Plus } from "lucide-react";
 import { useHasSession } from "@/src/lib/useSession";
 import { hrefProtegido } from "@/src/lib/rotas";
 import { ScrambleText } from "@/components/ui/scramble-text";
+import { PalavraGigante, ladoMaisPerto, useAvanco } from "./PalavraGigante";
 import { useResumoCatalogo } from "./HomeStats";
 import type { TelaInfo } from "./PhoneCanvas";
 
@@ -77,8 +78,17 @@ export default function HomeHero() {
 
   const { scrollYProgress } = useScroll({ target: secao, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (p) => setFase(Math.min(4, Math.floor(p * 5))));
-  const tituloOpacidade = useTransform(scrollYProgress, [0, 0.14], [1, 0]);
-  const tituloY = useTransform(scrollYProgress, [0, 0.14], [0, -80]);
+  // o título some entre 0,12 e 0,22, enquanto a primeira palavra (TELA, a partir
+  // de 0,2) já entra; se a rolagem parar no meio, ele vai para o lado mais perto
+  const calcSaidaTitulo = useCallback((p: number) => Math.min(1, Math.max(0, (p - 0.12) / 0.1)), []);
+  const saidaTitulo = useAvanco(scrollYProgress, calcSaidaTitulo, ladoMaisPerto);
+  const tituloOpacidade = useTransform(saidaTitulo, [0, 1], [1, 0]);
+  const tituloY = useTransform(saidaTitulo, [0, 1], [0, -80]);
+
+  // a cor das luzes de fundo (HomeAurora) acompanha a etapa
+  useEffect(() => {
+    secao.current?.closest(".home-page")?.setAttribute("data-fase", String(fase));
+  }, [fase]);
 
   // o 3D só desenha enquanto a seção está na tela
   useEffect(() => {
@@ -109,13 +119,22 @@ export default function HomeHero() {
 
   return (
     <section ref={secao} className="story" aria-labelledby="home-title">
+      {/* contorno das palavras gigantes: engorda a letra 2,5px e tira o miolo */}
+      <svg className="sr-only" aria-hidden focusable="false">
+        <filter id="contorno-letreiro">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="grosso" />
+          <feComposite in="grosso" in2="SourceAlpha" operator="out" result="borda" />
+          <feFlood floodColor="#f2f1ec" />
+          <feComposite in2="borda" operator="in" />
+        </filter>
+      </svg>
       <div className="story__stage">
         <div className="story__phone">
           {com3d ? <PhoneCanvas progresso={scrollYProgress} tela={tela} rodando={visivel} /> : <CelularEstatico tela={tela} />}
         </div>
 
         {/* fase 0: título */}
-        <motion.div className="story__intro" style={reduce ? undefined : { opacity: tituloOpacidade, y: tituloY }}>
+        <motion.div className="story__intro" data-off={fase > 0 || undefined} style={{ opacity: tituloOpacidade, y: tituloY }}>
           <p className="story__meta">
             <span>[ 00 ]</span> Catálogo colaborativo de celulares
           </p>
@@ -154,9 +173,16 @@ export default function HomeHero() {
                 className={`story__step ${i % 2 ? "story__step--right" : ""}`}
                 data-on={fase === i + 1 || undefined}
               >
-                <span className="story__label">{e.rotulo}</span>
-                <h2 className="story__step-title">{e.titulo}</h2>
-                <ScrambleText className="story__value" texto={e.valor} ativo={fase === i + 1} duracao={900} />
+                <PalavraGigante
+                  texto={e.titulo}
+                  progresso={scrollYProgress}
+                  inicio={(i + 1) / 5}
+                  fim={(i + 2) / 5}
+                />
+                <div className="story__info">
+                  <span className="story__label">{e.rotulo}</span>
+                  <ScrambleText className="story__value" texto={e.valor} ativo={fase === i + 1} duracao={900} />
+                </div>
               </li>
             ))}
           </ol>

@@ -3,6 +3,7 @@ import HomeHero from "./components/HomeHero";
 import HomeStats from "./components/HomeStats";
 import HomeCta from "./components/HomeCta";
 import HomeLista from "./components/HomeLista";
+import HomeAurora from "./components/HomeAurora";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 
 // linha de metrô do cadastro: cada estação é um passo
@@ -17,11 +18,7 @@ export default function RootPage() {
   return (
     <div className="home-page">
       {/* luzes de fundo (rosa, violeta, ciano) e granulado de filme, atrás de toda a home */}
-      <div className="home-aurora" aria-hidden>
-        <span />
-        <span />
-        <span />
-      </div>
+      <HomeAurora />
       <HomeHero />
 
       <HomeLista />

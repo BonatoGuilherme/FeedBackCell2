@@ -144,6 +144,8 @@
   --duration-fast: 120ms;
   --duration: 180ms;
   --duration-slow: 400ms;
+  /* troca de cena da home (cor do fundo entre etapas), não é interação */
+  --duration-scene: 700ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
